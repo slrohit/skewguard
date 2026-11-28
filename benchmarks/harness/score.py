@@ -25,6 +25,7 @@ REPORT_FILES = ("assessment.md", ".skewguard/compatibility-report.md")
 SKILL_NAME = "version-skew-safety"
 WINDOW_UNITS = 3
 ITEM_GROUPS = ("critical_findings", "directions", "states", "mitigations", "tests", "unknowns", "horizons")
+NEGATION_AFTER = re.compile(r"^[^.\n]{0,20}\b(is ?n['o]t|isn't|not|never)\b", re.I)
 NEGATION = re.compile(r"(\bnot\b|n't\b|\bnever\b|\bno\b|\bwithout\b|\bisn't\b)[^.\n]{0,25}$", re.I)
 
 BLOCKER = re.compile(
@@ -81,7 +82,7 @@ def detect(groups: list[list[str]], text: str) -> str | None:
 def affirmative(pattern: str, text: str) -> list[str]:
     hits = []
     for m in re.finditer(pattern, text, re.I):
-        if not NEGATION.search(text[max(0, m.start() - 40):m.start()]):
+        if not NEGATION.search(text[max(0, m.start() - 40):m.start()]) and not NEGATION_AFTER.search(text[m.end():m.end() + 30]):
             hits.append(m.group(0))
     return hits
 
