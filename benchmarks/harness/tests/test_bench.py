@@ -202,6 +202,13 @@ class RunnerTests(unittest.TestCase):
         self.assertIn('parsed["init"].get("slash_commands")', source)
         self.assertIn('f"forced:{arm[\'force_skill\']}"', source)
 
+    def test_rate_limit_detection_only_on_failure(self):
+        limited = json.dumps({"type": "result", "is_error": True, "result": "API Error: 429 rate limit exceeded"})
+        ok = json.dumps({"type": "result", "is_error": False, "result": "The 429 handler is fine."})
+        self.assertTrue(run.hit_rate_limit(limited, "", 1))
+        self.assertFalse(run.hit_rate_limit(ok, "", 0))
+        self.assertFalse(run.hit_rate_limit(json.dumps({"type": "result", "is_error": True, "result": "bad"}), "", 1))
+
     def test_workspace_and_mutation_detection(self):
         ws = Path(tempfile.mkdtemp())
         hashes = run.prepare_workspace(SUITE["cache-rollback-reader"], ws)

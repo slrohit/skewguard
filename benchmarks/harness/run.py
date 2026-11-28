@@ -219,6 +219,37 @@ def parse_stream(lines: list[str]) -> dict:
     return {"tools": tools, "skills": skills, "bash": bash, "init": init, "result": result}
 
 
+RATE_LIMIT_MARKERS = ("rate limit", "rate_limit", "usage limit", "overloaded", "429", "529")
+RATE_LIMIT_WAITS_S = (300, 600, 900, 1800, 1800, 3600)
+
+
+def invoke_claude(cmd: list[str], cwd: Path, env: dict[str, str], timeout: int) -> tuple[str, str, int]:
+    try:
+        proc = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+        return proc.stdout, proc.stderr, proc.returncode
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        return stdout, "timeout", -1
+
+
+def hit_rate_limit(stdout: str, stderr: str, code: int) -> bool:
+    result = parse_stream(stdout.splitlines())["result"]
+    failed = code != 0 or result.get("is_error") or result.get("terminal_reason") == "api_error"
+    tail = (stderr + stdout[-4000:]).lower()
+    return bool(failed) and any(marker in tail for marker in RATE_LIMIT_MARKERS)
+
+
+def invoke_with_rate_limit_retry(cmd, cwd, env, timeout) -> tuple[str, str, int, int]:
+    """Pause and retry on rate limits; never retry ordinary failures (that would bias results)."""
+    for attempt, wait in enumerate((*RATE_LIMIT_WAITS_S, None)):
+        stdout, stderr, code = invoke_claude(cmd, cwd, env, timeout)
+        if wait is None or not hit_rate_limit(stdout, stderr, code):
+            return stdout, stderr, code, attempt
+        print(f"  rate limited; waiting {wait // 60} min before retry {attempt + 1}", flush=True)
+        time.sleep(wait)
+    return stdout, stderr, code, attempt
+
+
 def run_one(job: dict, args: argparse.Namespace, runs_dir: Path) -> dict:
     case, arm, rep = job["case"], job["arm"], job["rep"]
     run_dir = runs_dir / arm["name"] / case["id"] / f"run-{rep}"
@@ -231,12 +262,7 @@ def run_one(job: dict, args: argparse.Namespace, runs_dir: Path) -> dict:
     env = isolated_env(config_dir if args.isolation != "user" else None)
 
     started = time.monotonic()
-    try:
-        proc = subprocess.run(cmd, cwd=workspace, env=env, capture_output=True, text=True, timeout=args.timeout)
-        stdout, stderr, code = proc.stdout, proc.stderr, proc.returncode
-    except subprocess.TimeoutExpired as exc:
-        stdout = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        stderr, code = "timeout", -1
+    stdout, stderr, code, retries = invoke_with_rate_limit_retry(cmd, workspace, env, args.timeout)
     wall_ms = int((time.monotonic() - started) * 1000)
 
     (run_dir / "transcript.jsonl").write_text(stdout, encoding="utf-8")
@@ -253,7 +279,7 @@ def run_one(job: dict, args: argparse.Namespace, runs_dir: Path) -> dict:
         "model_requested": args.model, "model_reported": parsed["init"].get("model"),
         "claude_code_version": parsed["init"].get("claude_code_version"),
         "plugins_loaded": parsed["init"].get("plugins"), "prompt": prompt,
-        "exit_code": code, "is_error": bool(result.get("is_error")) or code != 0,
+        "exit_code": code, "rate_limit_retries": retries, "is_error": bool(result.get("is_error")) or code != 0,
         "terminal_reason": result.get("terminal_reason") or result.get("subtype"),
         "final_message": result.get("result", ""), "usage": result.get("usage", {}),
         "total_cost_usd": result.get("total_cost_usd"),
