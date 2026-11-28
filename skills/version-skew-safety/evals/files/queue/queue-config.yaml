@@ -1,0 +1,7 @@
+queue:
+  retention_hours: 168
+  retry_max_age_hours: 72
+  dead_letter_queue: payments-authorized-dlq
+  dlq_replay_supported: true
+  consumer_deploy: rolling
+  max_old_worker_overlap_minutes: 30

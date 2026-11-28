@@ -1,0 +1,17 @@
+{
+  "name": "skewguard",
+  "version": "0.1.0",
+  "description": "Find compatibility failures caused by old and new software versions running at the same time.",
+  "author": {
+    "name": "SkewGuard contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "distributed-systems",
+    "backwards-compatibility",
+    "version-skew",
+    "rollouts"
+  ]
+}

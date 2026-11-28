@@ -1,0 +1,5 @@
+redis:
+  shared_namespace: true
+  default_ttl_hours: 48
+  invalidated_on_deploy: false
+  rollback_to_previous_image: true

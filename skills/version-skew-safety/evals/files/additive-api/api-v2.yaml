@@ -1,0 +1,17 @@
+openapi: 3.0.3
+info: { title: Profile API, version: "2.0" }
+paths:
+  /profile:
+    get:
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, name]
+                properties:
+                  id: { type: string }
+                  name: { type: string }
+                  locale: { type: string, nullable: true }

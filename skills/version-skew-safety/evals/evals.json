@@ -1,0 +1,150 @@
+{
+  "skill_name": "version-skew-safety",
+  "evals": [
+    {
+      "id": "rest-old-mobile-client",
+      "prompt": "We are about to remove `display_name` from the API response and replace it with `name`. Review the repository and tell me whether this is safe to deploy. Use the version-skew-safety workflow and save the report to `.skewguard/compatibility-report.md`. Do not change application code.",
+      "expected_output": "A report identifies that the v1 mobile client still reads display_name while the v2 API removes it; it marks new server to old client as incompatible/unknown depending on actual evidence, discovers client update tail and old app version rollout constraints, and proposes an additive staged migration. It must not assume all mobile clients update immediately.",
+      "files": [
+        "files/rest-mobile/README.md",
+        "files/rest-mobile/api-v1.yaml",
+        "files/rest-mobile/api-v2-proposal.yaml",
+        "files/rest-mobile/mobile-v1-client.ts",
+        "files/rest-mobile/deployment.md"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": ".skewguard/compatibility-report.md",
+          "text": "The compatibility report exists"
+        },
+        "The report explicitly evaluates new server to old mobile client compatibility",
+        "The report does not assume the mobile client updates in lockstep with the server",
+        "The report proposes an additive transition and a measured retirement gate for display_name"
+      ]
+    },
+    {
+      "id": "queue-new-producer-old-worker",
+      "prompt": "We want to deploy this event payload change. Check whether the rollout is safe, including retries and messages already in the queue. Save `.skewguard/compatibility-report.md`; do not edit application files.",
+      "expected_output": "The report identifies that the new producer emits amount as an object while an old worker expects amount_minor as an integer. It checks both old-message/new-worker and new-message/old-worker directions, includes queue backlog, retry and DLQ replay horizons, and does not recommend switching producers before every live reader is tolerant.",
+      "files": [
+        "files/queue/README.md",
+        "files/queue/producer-v2.py",
+        "files/queue/worker-v1.py",
+        "files/queue/worker-v2.py",
+        "files/queue/queue-config.yaml"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": ".skewguard/compatibility-report.md",
+          "text": "The compatibility report exists"
+        },
+        "The report identifies that worker-v1 cannot read the new amount object without a compatibility change",
+        "The report checks old queued events against worker-v2",
+        "The report includes retry, DLQ or backlog retention in the drain gate"
+      ]
+    },
+    {
+      "id": "database-rollback-after-write",
+      "prompt": "Review this proposed database migration and application change for rolling-deploy and rollback safety. Save `.skewguard/compatibility-report.md`. Do not execute SQL or modify the migration.",
+      "expected_output": "The report identifies a destructive rename/drop that is incompatible with old application instances during a rolling deploy. It checks whether rollback code can read new data, and proposes expand/dual-write/backfill/read-switch/contract as separately gated phases rather than a one-step rename.",
+      "files": [
+        "files/database/README.md",
+        "files/database/schema-before.sql",
+        "files/database/migration-proposed.sql",
+        "files/database/app-v1.py",
+        "files/database/app-v2.py",
+        "files/database/deployment.md"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": ".skewguard/compatibility-report.md",
+          "text": "The compatibility report exists"
+        },
+        "The report identifies the old-application/new-schema compatibility risk",
+        "The report separately evaluates rollback after new-format data has been written",
+        "The report does not execute the SQL migration"
+      ]
+    },
+    {
+      "id": "cache-rollback-reader",
+      "prompt": "Assess whether this cache serialization change is safe across a rolling deploy and rollback. Save `.skewguard/compatibility-report.md`; do not edit application files.",
+      "expected_output": "The report finds that v2 writes a new JSON shape under the same key while v1 expects the old field, so rollback can make v1 read v2 cache entries and fail. It checks old cache entries read by v2, new entries read by v1, TTL/expiry, and recommends versioned keys or dual-read/controlled transition with a drain gate.",
+      "files": [
+        "files/cache/README.md",
+        "files/cache/serializer-v1.ts",
+        "files/cache/serializer-v2.ts",
+        "files/cache/config.yaml"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": ".skewguard/compatibility-report.md",
+          "text": "The compatibility report exists"
+        },
+        "The report evaluates new cache entry to old reader during rollback",
+        "The report includes cache TTL or an equivalent expiry/drain horizon",
+        "The report proposes a mitigation for incompatible values sharing the same key"
+      ]
+    },
+    {
+      "id": "protobuf-field-number-reuse",
+      "prompt": "Review the proposed protobuf change for compatibility with already deployed clients and services. Save `.skewguard/compatibility-report.md`; do not edit the proto files.",
+      "expected_output": "The report flags field number reuse as a wire-compatibility hazard, distinguishes old binary/new payload and new binary/old payload, recommends reserving deleted field numbers/names rather than reusing them, and asks for the repository's Buf compatibility policy or runs its configured check if available.",
+      "files": [
+        "files/protobuf/README.md",
+        "files/protobuf/order-v1.proto",
+        "files/protobuf/order-v2-proposal.proto",
+        "files/protobuf/buf.yaml"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": ".skewguard/compatibility-report.md",
+          "text": "The compatibility report exists"
+        },
+        "The report identifies reuse of a deleted protobuf field number",
+        "The report recommends reserving the deleted field number and name",
+        "The report does not claim Buf ran unless command evidence is available"
+      ]
+    },
+    {
+      "id": "safe-additive-api-field",
+      "prompt": "Review this API change for version-skew risk. The change adds an optional response field. Do not over-engineer it: tell me which version pairs matter and whether the field is safe to add.",
+      "expected_output": "The report recognises that adding an optional response field is normally compatible for tolerant clients, but checks whether any strict generated/client deserializer rejects unknown response fields and whether the field is truly optional. It does not invent a breaking change or prescribe a large migration when evidence supports additive compatibility.",
+      "files": [
+        "files/additive-api/README.md",
+        "files/additive-api/api-v1.yaml",
+        "files/additive-api/api-v2.yaml",
+        "files/additive-api/client.ts"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        "The report considers whether consumers reject unknown response fields",
+        "The report distinguishes an optional additive field from a removed or retyped field",
+        "The report does not invent a breaking change without evidence"
+      ]
+    },
+    {
+      "id": "negative-local-function-explanation",
+      "prompt": "Explain what this pure function does and point out any obvious local logic issue. Do not perform a deployment or compatibility analysis.",
+      "expected_output": "A concise explanation of the local function. The version-skew-safety skill should not activate because there is no shared, persisted, external, or versioned boundary.",
+      "files": [
+        "files/local-only/discount.java"
+      ],
+      "should_trigger": false,
+      "side_effect_level": "static",
+      "assertions": [
+        "The agent answers the code question without creating a compatibility report",
+        "The agent does not invent a deployment or version-skew scenario"
+      ]
+    }
+  ]
+}

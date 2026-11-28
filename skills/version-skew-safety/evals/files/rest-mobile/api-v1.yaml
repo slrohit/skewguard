@@ -1,0 +1,18 @@
+openapi: 3.0.3
+info:
+  title: Customer API
+  version: "1.0"
+paths:
+  /customer/{id}:
+    get:
+      responses:
+        '200':
+          description: Customer
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, display_name]
+                properties:
+                  id: { type: string }
+                  display_name: { type: string }
