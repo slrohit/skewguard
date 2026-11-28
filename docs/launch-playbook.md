@@ -29,7 +29,7 @@ Do not fake a competitor result or edit the competitor's output. Use the same pr
 ### Before launch
 
 - Run the static validator and verify the plugin loads in a clean Claude Code installation.
-- Run the 18-case suite with at least five repetitions for baseline and SkewGuard.
+- Run the 15 core cases with at least five repetitions for baseline and SkewGuard.
 - Fix any safety failure before publishing.
 - Add three independently authored held-out cases, ideally drawn from anonymized real incidents.
 - Have at least two experienced backend/SRE engineers review the answer key and sample reports.

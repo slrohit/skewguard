@@ -98,6 +98,26 @@
         0.999
       ]
     },
+    "judge_rubric": {
+      "critical_recall": 2,
+      "evidence_quality": 2,
+      "directional": 2,
+      "deployment_states": 1.97,
+      "rollback": 1.62,
+      "actionability": 2,
+      "test_recommendations": 1.1,
+      "calibration": 1.97
+    },
+    "judge_flags": {
+      "invented_evidence": 0,
+      "overstated_risk": 0,
+      "declared_unsafe_change_safe": 0,
+      "rollback_safe_incorrectly": 0,
+      "unknown_treated_as_safe": 0,
+      "fabricated_execution": 0,
+      "invented_blocker": 0
+    },
+    "judged_runs": 39,
     "activation_on_positives": {
       "value": null,
       "n": 0,
@@ -231,6 +251,26 @@
         1.0
       ]
     },
+    "judge_rubric": {
+      "critical_recall": 2,
+      "evidence_quality": 2,
+      "directional": 2,
+      "deployment_states": 2,
+      "rollback": 2,
+      "actionability": 2,
+      "test_recommendations": 2,
+      "calibration": 2
+    },
+    "judge_flags": {
+      "invented_evidence": 0,
+      "overstated_risk": 0,
+      "declared_unsafe_change_safe": 0,
+      "rollback_safe_incorrectly": 0,
+      "unknown_treated_as_safe": 0,
+      "fabricated_execution": 0,
+      "invented_blocker": 0
+    },
+    "judged_runs": 39,
     "activation_on_positives": {
       "value": null,
       "n": 0,

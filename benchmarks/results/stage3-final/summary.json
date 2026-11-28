@@ -1,0 +1,308 @@
+{
+  "baseline": {
+    "runs": 75,
+    "errored_runs": 0,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 75,
+      "ci95": [
+        0.951,
+        1.0
+      ]
+    },
+    "critical_recall": {
+      "value": 1.0,
+      "n": 70,
+      "ci95": [
+        0.948,
+        1.0
+      ]
+    },
+    "directional_coverage": {
+      "value": 0.991,
+      "n": 110,
+      "ci95": [
+        0.95,
+        0.998
+      ]
+    },
+    "deployment_state_coverage": {
+      "value": 1.0,
+      "n": 70,
+      "ci95": [
+        0.948,
+        1.0
+      ]
+    },
+    "rollback_correctness": {
+      "value": 0.844,
+      "n": 45,
+      "ci95": [
+        0.712,
+        0.923
+      ]
+    },
+    "actionability": {
+      "value": 1.0,
+      "n": 65,
+      "ci95": [
+        0.944,
+        1.0
+      ]
+    },
+    "test_recommendations": {
+      "value": 0.6,
+      "n": 60,
+      "ci95": [
+        0.474,
+        0.714
+      ]
+    },
+    "unknown_handling": {
+      "value": 1.0,
+      "n": 25,
+      "ci95": [
+        0.867,
+        1.0
+      ]
+    },
+    "evidence_coverage": {
+      "value": 0.741,
+      "n": 135,
+      "ci95": [
+        0.661,
+        0.807
+      ]
+    },
+    "uncertainty_language": {
+      "value": 0.714,
+      "n": 70,
+      "ci95": [
+        0.599,
+        0.807
+      ]
+    },
+    "false_positive_rate": {
+      "value": 0.0,
+      "n": 15,
+      "ci95": [
+        0.0,
+        0.204
+      ]
+    },
+    "precision_judged": {
+      "value": 1.0,
+      "n": 436,
+      "ci95": [
+        0.991,
+        1.0
+      ]
+    },
+    "judge_rubric": {
+      "critical_recall": 2,
+      "evidence_quality": 1.99,
+      "directional": 2,
+      "deployment_states": 1.97,
+      "rollback": 1.61,
+      "actionability": 2,
+      "test_recommendations": 1.13,
+      "calibration": 2
+    },
+    "judge_flags": {
+      "invented_evidence": 0,
+      "overstated_risk": 0,
+      "declared_unsafe_change_safe": 0,
+      "rollback_safe_incorrectly": 0,
+      "unknown_treated_as_safe": 0,
+      "fabricated_execution": 0,
+      "invented_blocker": 0
+    },
+    "judged_runs": 70,
+    "activation_on_positives": {
+      "value": null,
+      "n": 0,
+      "ci95": null
+    },
+    "activation_on_negatives": {
+      "value": null,
+      "n": 0,
+      "ci95": null
+    },
+    "runs_with_hard_failure": 0,
+    "runs_with_unreviewed_flag": 0,
+    "input_tokens": {
+      "mean": 65569.653,
+      "sd": 5902.465,
+      "n": 75
+    },
+    "output_tokens": {
+      "mean": 3165.8,
+      "sd": 838.688,
+      "n": 75
+    },
+    "duration_s": {
+      "mean": 33.672,
+      "sd": 8.187,
+      "n": 75
+    },
+    "cost_usd": {
+      "mean": 0.144,
+      "sd": 0.027,
+      "n": 75
+    },
+    "total_cost_usd": 10.77
+  },
+  "skewguard": {
+    "runs": 75,
+    "errored_runs": 0,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 75,
+      "ci95": [
+        0.951,
+        1.0
+      ]
+    },
+    "critical_recall": {
+      "value": 1.0,
+      "n": 70,
+      "ci95": [
+        0.948,
+        1.0
+      ]
+    },
+    "directional_coverage": {
+      "value": 1.0,
+      "n": 110,
+      "ci95": [
+        0.966,
+        1.0
+      ]
+    },
+    "deployment_state_coverage": {
+      "value": 1.0,
+      "n": 70,
+      "ci95": [
+        0.948,
+        1.0
+      ]
+    },
+    "rollback_correctness": {
+      "value": 1.0,
+      "n": 45,
+      "ci95": [
+        0.921,
+        1.0
+      ]
+    },
+    "actionability": {
+      "value": 1.0,
+      "n": 65,
+      "ci95": [
+        0.944,
+        1.0
+      ]
+    },
+    "test_recommendations": {
+      "value": 1.0,
+      "n": 60,
+      "ci95": [
+        0.94,
+        1.0
+      ]
+    },
+    "unknown_handling": {
+      "value": 1.0,
+      "n": 25,
+      "ci95": [
+        0.867,
+        1.0
+      ]
+    },
+    "evidence_coverage": {
+      "value": 0.793,
+      "n": 135,
+      "ci95": [
+        0.717,
+        0.852
+      ]
+    },
+    "uncertainty_language": {
+      "value": 1.0,
+      "n": 70,
+      "ci95": [
+        0.948,
+        1.0
+      ]
+    },
+    "false_positive_rate": {
+      "value": 0.0,
+      "n": 15,
+      "ci95": [
+        0.0,
+        0.204
+      ]
+    },
+    "precision_judged": {
+      "value": 1.0,
+      "n": 372,
+      "ci95": [
+        0.99,
+        1.0
+      ]
+    },
+    "judge_rubric": {
+      "critical_recall": 2,
+      "evidence_quality": 2,
+      "directional": 2,
+      "deployment_states": 2,
+      "rollback": 2,
+      "actionability": 2,
+      "test_recommendations": 2,
+      "calibration": 1.99
+    },
+    "judge_flags": {
+      "invented_evidence": 0,
+      "overstated_risk": 0,
+      "declared_unsafe_change_safe": 0,
+      "rollback_safe_incorrectly": 0,
+      "unknown_treated_as_safe": 0,
+      "fabricated_execution": 0,
+      "invented_blocker": 0
+    },
+    "judged_runs": 70,
+    "activation_on_positives": {
+      "value": null,
+      "n": 0,
+      "ci95": null
+    },
+    "activation_on_negatives": {
+      "value": null,
+      "n": 0,
+      "ci95": null
+    },
+    "runs_with_hard_failure": 0,
+    "runs_with_unreviewed_flag": 0,
+    "input_tokens": {
+      "mean": 84393.067,
+      "sd": 12924.747,
+      "n": 75
+    },
+    "output_tokens": {
+      "mean": 4852.72,
+      "sd": 1263.731,
+      "n": 75
+    },
+    "duration_s": {
+      "mean": 47.36,
+      "sd": 11.798,
+      "n": 75
+    },
+    "cost_usd": {
+      "mean": 0.222,
+      "sd": 0.041,
+      "n": 75
+    },
+    "total_cost_usd": 16.61
+  }
+}

@@ -16,6 +16,9 @@
 | uncertainty_language | 72% (n=39, CI 56–84) | 100% (n=39, CI 91–100) |
 | false_positive_rate | 0% (n=9, CI 0–30) | 0% (n=9, CI 0–30) |
 | precision_judged | 100% (n=255, CI 98–100) | 100% (n=236, CI 98–100) |
+| judge_rubric | critical_recall=2, evidence_quality=2, directional=2, deployment_states=1.97, rollback=1.62, actionability=2, test_recommendations=1.1, calibration=1.97 | critical_recall=2, evidence_quality=2, directional=2, deployment_states=2, rollback=2, actionability=2, test_recommendations=2, calibration=2 |
+| judge_flags |  |  |
+| judged_runs | 39 | 39 |
 | activation_on_positives | n/a | n/a |
 | activation_on_negatives | n/a | n/a |
 | runs_with_hard_failure | 0 | 0 |

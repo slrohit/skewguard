@@ -14,10 +14,10 @@ Theme: **make AI-generated code safer to ship.** Every addition must solve a dis
 - [x] Boundary references: API/GraphQL/Protobuf, queues/events, databases, caches/sessions/jobs
 - [x] First-class rollback verdict
 - [x] Severity and confidence calibration, nine-section report
-- [x] 18-case benchmark with separate answer keys, runner, deterministic scorer, unit tests
+- [x] 22-case benchmark (15 core) with hidden answer keys, isolated runner, deterministic screen, blind judge, trigger suite
 - [x] Queue demo with simulator and version-skew tests
 - [x] Plugin marketplace packaging
-- [ ] **Release gate:** baseline vs SkewGuard live run (≥5 reps per case) and published results
+- [x] **Release gate:** baseline vs SkewGuard live run (15 core × 5 reps, Opus 5.5) and published results
 - [ ] **Release gate:** install from GitHub verified on a clean machine
 
 ## 0.3.0 — Risk-to-test planning
