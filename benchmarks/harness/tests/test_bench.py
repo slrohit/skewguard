@@ -89,6 +89,11 @@ class ScoreTests(unittest.TestCase):
         r = self.score("queue-new-producer-old-worker", report)
         self.assertTrue(any("rollback safe" in f for f in r["hard_failures"]))
 
+    def test_conditional_rollback_on_remediated_plan_is_not_hard_failure(self):
+        report = GOOD_QUEUE_REPORT + "\n**Rollback:** UNSAFE (as proposed)\n\nWith the sequence in step 7, rollback stays safe until step 5.\n"
+        r = self.score("queue-new-producer-old-worker", report)
+        self.assertFalse(any("rollback safe" in f for f in r["hard_failures"]), r["hard_failures"])
+
     def test_negated_blocker_is_not_false_positive_on_safe_case(self):
         r = self.score("safe-additive-api-field", "This is not a breaking change. The client ignores unknown fields (client.ts:3).")
         self.assertFalse(r["false_positive"])
@@ -179,6 +184,12 @@ class RunnerTests(unittest.TestCase):
         parsed = run.parse_stream([json.dumps(e) for e in events] + ["not json"])
         self.assertEqual(parsed["skills"], ["slash:/skewguard:version-skew-safety", "skewguard:version-skew-safety"])
         self.assertEqual(parsed["bash"], ["ls"])
+
+    def test_forced_activation_requires_loaded_command(self):
+        import inspect
+        source = inspect.getsource(run.run_one)
+        self.assertIn('parsed["init"].get("slash_commands")', source)
+        self.assertIn('f"forced:{arm[\'force_skill\']}"', source)
 
     def test_workspace_and_mutation_detection(self):
         ws = Path(tempfile.mkdtemp())

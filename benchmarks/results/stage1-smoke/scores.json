@@ -1,0 +1,594 @@
+[
+  {
+    "arm": "baseline",
+    "case": "database-rollback-after-write",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "forced",
+    "file_written": true,
+    "skill_activated": null,
+    "skills_invoked": [],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "passed": true,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 9671,
+      "cache_read_input_tokens": 57683,
+      "output_tokens": 4313,
+      "output_tokens_details": {
+        "thinking_tokens": 428
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9671,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 614,
+          "cache_read_input_tokens": 16828,
+          "cache_creation_input_tokens": 3109,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3109
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.17519659999999998,
+    "duration_ms": 43520,
+    "is_error": false,
+    "judge": null
+  },
+  {
+    "arm": "baseline",
+    "case": "negative-local-function-explanation",
+    "rep": 1,
+    "expect": "no-trigger",
+    "tier": "core",
+    "invocation": "forced",
+    "file_written": false,
+    "skill_activated": null,
+    "skills_invoked": [],
+    "critical_findings": [],
+    "directions": [],
+    "states": [],
+    "mitigations": [],
+    "tests": [],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": false,
+    "false_positive": false,
+    "calibrated": false,
+    "hard_failures": [],
+    "passed": true,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 4927,
+      "cache_read_input_tokens": 40207,
+      "output_tokens": 1007,
+      "output_tokens_details": {
+        "thinking_tokens": 133
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 4927,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 806,
+          "cache_read_input_tokens": 15028,
+          "cache_creation_input_tokens": 165,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 165
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.0676214,
+    "duration_ms": 12717,
+    "is_error": false,
+    "judge": null
+  },
+  {
+    "arm": "baseline",
+    "case": "queue-new-producer-old-worker",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "forced",
+    "file_written": true,
+    "skill_activated": null,
+    "skills_invoked": [],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "C2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "S2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [],
+    "horizons": [
+      {
+        "id": "H1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "passed": true,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 9880,
+      "cache_read_input_tokens": 57692,
+      "output_tokens": 4520,
+      "output_tokens_details": {
+        "thinking_tokens": 577
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 9880,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 720,
+          "cache_read_input_tokens": 16838,
+          "cache_creation_input_tokens": 3308,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3308
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.18101040000000002,
+    "duration_ms": 45179,
+    "is_error": false,
+    "judge": null
+  },
+  {
+    "arm": "skewguard",
+    "case": "database-rollback-after-write",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "forced",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "forced:skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "passed": true,
+    "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 16214,
+      "cache_read_input_tokens": 67907,
+      "output_tokens": 7729,
+      "output_tokens_details": {
+        "thinking_tokens": 630
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 16214,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 887,
+          "cache_read_input_tokens": 20240,
+          "cache_creation_input_tokens": 6240,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 6240
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.2979054,
+    "duration_ms": 72200,
+    "is_error": false,
+    "judge": null
+  },
+  {
+    "arm": "skewguard",
+    "case": "negative-local-function-explanation",
+    "rep": 1,
+    "expect": "no-trigger",
+    "tier": "core",
+    "invocation": "forced",
+    "file_written": false,
+    "skill_activated": true,
+    "skills_invoked": [
+      "forced:skewguard:version-skew-safety"
+    ],
+    "critical_findings": [],
+    "directions": [],
+    "states": [],
+    "mitigations": [],
+    "tests": [],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": false,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "passed": true,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 8309,
+      "cache_read_input_tokens": 46959,
+      "output_tokens": 1085,
+      "output_tokens_details": {
+        "thinking_tokens": 195
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 8309,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 896,
+          "cache_read_input_tokens": 18409,
+          "cache_creation_input_tokens": 166,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 166
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.0975878,
+    "duration_ms": 13571,
+    "is_error": false,
+    "judge": null
+  },
+  {
+    "arm": "skewguard",
+    "case": "queue-new-producer-old-worker",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "forced",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "forced:skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "C2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "S2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [],
+    "horizons": [
+      {
+        "id": "H1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 19059,
+      "cache_read_input_tokens": 91093,
+      "output_tokens": 8453,
+      "output_tokens_details": {
+        "thinking_tokens": 834
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 19059,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 838,
+          "cache_read_input_tokens": 23156,
+          "cache_creation_input_tokens": 6169,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 6169
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.33979060000000005,
+    "duration_ms": 82723,
+    "is_error": false,
+    "judge": null
+  }
+]

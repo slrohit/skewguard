@@ -244,6 +244,9 @@ def run_one(job: dict, args: argparse.Namespace, runs_dir: Path) -> dict:
     parsed = parse_stream(stdout.splitlines())
     result = parsed["result"]
     detect = arm.get("detect_skill")
+    if prompt.startswith(f"/{arm.get('force_skill')} ") and arm.get("force_skill") in (parsed["init"].get("slash_commands") or []):
+        # stream-json does not emit slash-command expansions; the loaded command list is the evidence.
+        parsed["skills"].insert(0, f"forced:{arm['force_skill']}")
     meta = {
         "arm": arm["name"], "case": case["id"], "rep": rep, "invocation": args.invocation,
         "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),

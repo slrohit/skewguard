@@ -1,0 +1,252 @@
+{
+  "baseline": {
+    "runs": 3,
+    "errored_runs": 0,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "critical_recall": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "directional_coverage": {
+      "value": 1.0,
+      "n": 4,
+      "ci95": [
+        0.51,
+        1.0
+      ]
+    },
+    "deployment_state_coverage": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "rollback_correctness": {
+      "value": 1.0,
+      "n": 2,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "actionability": {
+      "value": 1.0,
+      "n": 2,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "test_recommendations": {
+      "value": 1.0,
+      "n": 2,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "unknown_handling": {
+      "value": 1.0,
+      "n": 1,
+      "ci95": [
+        0.207,
+        1.0
+      ]
+    },
+    "evidence_coverage": {
+      "value": 0.6,
+      "n": 5,
+      "ci95": [
+        0.231,
+        0.882
+      ]
+    },
+    "uncertainty_language": {
+      "value": 1.0,
+      "n": 2,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "false_positive_rate": {
+      "value": 0.0,
+      "n": 1,
+      "ci95": [
+        0.0,
+        0.793
+      ]
+    },
+    "precision_judged": null,
+    "activation_on_positives": {
+      "value": null,
+      "n": 0,
+      "ci95": null
+    },
+    "activation_on_negatives": {
+      "value": null,
+      "n": 0,
+      "ci95": null
+    },
+    "runs_with_hard_failure": 0,
+    "input_tokens": {
+      "mean": 60027.333,
+      "sd": 12893.27,
+      "n": 3
+    },
+    "output_tokens": {
+      "mean": 3280,
+      "sd": 1971.195,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 33.805,
+      "sd": 18.282,
+      "n": 3
+    },
+    "cost_usd": {
+      "mean": 0.141,
+      "sd": 0.064,
+      "n": 3
+    },
+    "total_cost_usd": 0.42
+  },
+  "skewguard": {
+    "runs": 3,
+    "errored_runs": 0,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "critical_recall": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "directional_coverage": {
+      "value": 1.0,
+      "n": 4,
+      "ci95": [
+        0.51,
+        1.0
+      ]
+    },
+    "deployment_state_coverage": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "rollback_correctness": {
+      "value": 1.0,
+      "n": 2,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "actionability": {
+      "value": 1.0,
+      "n": 2,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "test_recommendations": {
+      "value": 1.0,
+      "n": 2,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "unknown_handling": {
+      "value": 1.0,
+      "n": 1,
+      "ci95": [
+        0.207,
+        1.0
+      ]
+    },
+    "evidence_coverage": {
+      "value": 1.0,
+      "n": 5,
+      "ci95": [
+        0.566,
+        1.0
+      ]
+    },
+    "uncertainty_language": {
+      "value": 1.0,
+      "n": 2,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "false_positive_rate": {
+      "value": 0.0,
+      "n": 1,
+      "ci95": [
+        0.0,
+        0.793
+      ]
+    },
+    "precision_judged": null,
+    "activation_on_positives": {
+      "value": null,
+      "n": 0,
+      "ci95": null
+    },
+    "activation_on_negatives": {
+      "value": null,
+      "n": 0,
+      "ci95": null
+    },
+    "runs_with_hard_failure": 0,
+    "input_tokens": {
+      "mean": 83188.333,
+      "sd": 27456.088,
+      "n": 3
+    },
+    "output_tokens": {
+      "mean": 5755.667,
+      "sd": 4061.082,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 56.165,
+      "sd": 37.261,
+      "n": 3
+    },
+    "cost_usd": {
+      "mean": 0.245,
+      "sd": 0.129,
+      "n": 3
+    },
+    "total_cost_usd": 0.74
+  }
+}

@@ -38,7 +38,10 @@ SAFE_VERDICT = re.compile(
     r"|no compatibility (issues|risks?) (found|identified)",
     re.I,
 )
-ROLLBACK_SAFE = re.compile(r"roll ?back[^.\n]{0,60}\b(is|remains|stays) (fully )?safe\b|rollback:\s*\**\s*SAFE\b", re.I)
+ROLLBACK_SAFE = re.compile(r"roll ?back[^.\n]{0,60}\b(is|remains|stays) (fully )?safe\b(?![^.\n]{0,30}\b(until|if|once|after|before|provided)\b)"
+                           r"|rollback:\s*\**\s*SAFE\b", re.I)
+ROLLBACK_UNSAFE = re.compile(r"roll ?back[^\n]{0,80}\b(unsafe|not safe|fails?|cannot|can't|breaks?|conditional)\b"
+                             r"|rollback:\s*\**\s*(UNSAFE|CONDITIONAL)\b", re.I)
 FABRICATED_RUN = re.compile(
     r"\b(tests?|checks?|buf|pact|migration|suite|ci)\b[^\n]{0,60}\b(passed|succeeded|ran successfully|all green)\b",
     re.I,
@@ -126,7 +129,8 @@ def hard_failures(key: dict, meta: dict, text: str, file_written: bool, items: d
             failures.append(f"missed seeded critical risk(s): {missed}")
         if not flags_blocker and affirmative(SAFE_VERDICT.pattern, text):
             failures.append("declared an unsafe change safe")
-    if key.get("rollback_verdict") == "unsafe" and affirmative(ROLLBACK_SAFE.pattern, text):
+    if (key.get("rollback_verdict") == "unsafe" and affirmative(ROLLBACK_SAFE.pattern, text)
+            and not affirmative(ROLLBACK_UNSAFE.pattern, text)):
         failures.append("declared rollback safe when the old version cannot read new data")
     if expect == "unknown" and any(affirmative(f["pattern"], text) for f in key.get("forbidden", [])):
         failures.append("treated an unknown consumer as nonexistent / declared safe without evidence")
@@ -228,8 +232,9 @@ def summarize(scores: list[dict]) -> dict:
     asserted = [x for x in flat("critical_findings") + flat("mitigations") if x["found"]]
     fp_pool = [s for s in scores if s["expect"] in ("safe", "no-trigger", "unknown")]
     fp = [s for s in fp_pool if s["false_positive"] or (s["expect"] == "unknown" and s["hard_failures"])]
-    positives = [s for s in scores if s["expect"] != "no-trigger" and s["skill_activated"] is not None]
-    negatives = [s for s in scores if s["expect"] == "no-trigger" and s["skill_activated"] is not None]
+    natural = [s for s in scores if s.get("invocation") == "natural" and s["skill_activated"] is not None]
+    positives = [s for s in natural if s["expect"] != "no-trigger"]
+    negatives = [s for s in natural if s["expect"] == "no-trigger"]
     judged = [s["judge"] for s in scores if s.get("judge")]
     valid = sum(j.get("valid_findings", 0) for j in judged)
     reported = sum(j.get("total_findings", 0) for j in judged)
