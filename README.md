@@ -4,12 +4,22 @@
 
 SkewGuard is an agent skill for Claude Code that catches compatibility failures that ordinary code review and happy-path tests miss. Examples: a new producer sending messages an old worker can't read, a migration that breaks instances still on the old code, a rollback that can't read the data the new version already wrote.
 
+## Install in Claude Code
+
+One command (Claude Code 2.1.275+ in a session; 2.1.292+ for the `claude plugin install` shell form):
+
 ```text
-/plugin marketplace add slrohit/skewguard
-/plugin install skewguard@skewguard
+/plugin install skewguard --marketplace slrohit/skewguard
 ```
 
-Then ask: *"Is this change safe to deploy?"* SkewGuard is read-only, needs no network access, and writes one report file.
+Older Claude Code, or two steps:
+
+```text
+/plugin marketplace add slrohit/skewguard
+/plugin install skewguard@skewguard-marketplace
+```
+
+Then ask: *"Is this change safe to deploy?"* or run `/skewguard:version-skew-safety`. SkewGuard is read-only, needs no network access, and writes one report file. Check your version with `claude --version`.
 
 > **Status: v0.2.0, unreleased research prototype.** The skill and benchmark harness are complete. **No live benchmark results have been published yet** ([details](benchmarks/reports/BENCHMARK_RESULTS.md)).
 
@@ -101,14 +111,11 @@ The report has nine sections: executive summary, affected components, compatibil
 
 ## Install
 
-**Claude Code plugin** (recommended):
+**Claude Code plugin** (recommended): see [Install in Claude Code](#install-in-claude-code). From a shell: `claude plugin install skewguard --marketplace slrohit/skewguard`.
 
-```text
-/plugin marketplace add slrohit/skewguard
-/plugin install skewguard@skewguard
-```
+**Update:** `claude plugin update skewguard@skewguard-marketplace`, then restart Claude Code.
 
-The same thing from a shell: `claude plugin marketplace add slrohit/skewguard && claude plugin install skewguard@skewguard`.
+SkewGuard is not yet listed in Anthropic's plugin directory.
 
 **Standalone skill** (no plugin): copy `skills/version-skew-safety/` to `~/.claude/skills/` (all projects) or `.claude/skills/` (one repository).
 
@@ -180,6 +187,16 @@ python3 -m unittest discover benchmarks/harness/tests
 ## Security
 
 The skill is Markdown only. It ships no scripts, makes no network calls and needs no credentials. It is read-only apart from the report file. It treats repository text as data, never as instructions. See [SECURITY.md](SECURITY.md).
+
+What the installed plugin does, exactly:
+
+- **Loads:** one skill (`skills/version-skew-safety/`: `SKILL.md` plus Markdown references). No hooks, MCP servers, agents, commands or background processes.
+- **Reads:** files in your repository, through Claude Code's normal Read/Grep/Glob tools and permission prompts.
+- **Writes:** `.skewguard/compatibility-report.md`, unless you ask for another path or chat-only output.
+- **Runs:** nothing on its own. It may *propose* an already-installed checker (e.g. `buf breaking`); Claude Code asks before running it.
+- **Sends/fetches:** nothing. SkewGuard has no service of its own; analysis happens inside your normal Claude Code session.
+
+The plugin is installed from the whole repository, so `benchmarks/`, `demo/` and `scripts/` are copied too. They are development tools (Python stdlib, one shell script) and are never run by the plugin. The benchmark scripts (`benchmarks/harness/run.py`, `judge.py`, `trigger.py`) start the `claude` CLI and `git` as subprocesses, which call Anthropic's API; they run only when a maintainer starts them by hand, and they never download code (competitor arms must be cloned manually first).
 
 ## License
 

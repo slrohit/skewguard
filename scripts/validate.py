@@ -82,13 +82,29 @@ def validate_manifests(skill_version: str) -> None:
     check(plugin.get("name") == "skewguard", "plugin name must be skewguard")
     check(plugin.get("version") == skill_version, f"plugin version {plugin.get('version')} != skill version {skill_version}")
     market = json.loads(MARKETPLACE_FILE.read_text(encoding="utf-8"))
-    check(bool(market.get("name")) and bool(market.get("owner", {}).get("name")), "marketplace needs name and owner.name")
+    # Published identifiers: renaming either breaks every existing install command.
+    check(market.get("name") == "skewguard-marketplace", "marketplace name must stay skewguard-marketplace")
+    check(bool(market.get("owner", {}).get("name")), "marketplace needs owner.name")
     entries = market.get("plugins", [])
     check(len(entries) == 1 and entries[0].get("name") == plugin.get("name") and entries[0].get("source") == "./",
           "marketplace must list the root plugin with matching name and source ./")
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     first = re.search(r"^## (\d+\.\d+\.\d+)", changelog, re.M)
     check(bool(first) and first.group(1) == skill_version, "CHANGELOG top entry must match the current version")
+
+
+def validate_packaging() -> None:
+    """Install docs and plugin-directory hygiene that `claude plugin validate` does not cover."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for command in ("/plugin install skewguard --marketplace slrohit/skewguard",
+                    "/plugin marketplace add slrohit/skewguard",
+                    "/plugin install skewguard@skewguard-marketplace",
+                    "/skewguard:version-skew-safety"):
+        check(command in readme, f"README must show: {command}")
+    check(not (ROOT / "CLAUDE.md").exists(), "root CLAUDE.md fails `claude plugin validate --strict`; use .claude/CLAUDE.md")
+    junk = [rel(p) for p in ROOT.rglob("*") if p.name in {".DS_Store", "Thumbs.db", "desktop.ini", "__MACOSX"}
+            and not SKIP_DIRS & set(p.relative_to(ROOT).parts)]
+    check(not junk, f"OS system files are refused by the plugin directory: {junk}")
 
 
 def validate_links() -> int:
@@ -201,13 +217,15 @@ def validate_no_answer_leak() -> int:
 
 def main() -> int:
     for path in (SKILL_FILE, PLUGIN_FILE, MARKETPLACE_FILE, EVALS_FILE, TRIGGER_FILE, COMPETITOR_FILE, ARMS_FILE, SCHEMA_FILE,
-                 BENCH / "README.md", BENCH / "protocol.md"):
+                 BENCH / "README.md", BENCH / "protocol.md",
+                 ROOT / "LICENSE", ROOT / "SECURITY.md", ROOT / "docs" / "ANTHROPIC_DIRECTORY_SUBMISSION.md"):
         check(path.is_file(), f"missing required file: {rel(path)}")
     if errors:
         print("\n".join(f"FAIL: {e}" for e in errors), file=sys.stderr)
         return 1
     version = validate_skill()
     validate_manifests(version)
+    validate_packaging()
     links = validate_links()
     cases, kinds = validate_benchmark()
     leak_tokens = validate_no_answer_leak()

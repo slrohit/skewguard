@@ -1,14 +1,15 @@
 {
-  "name": "skewguard",
-  "description": "SkewGuard: engineering-safety skills for AI coding agents, starting with version-skew safety.",
+  "name": "skewguard-marketplace",
+  "description": "Claude Code engineering safety plugins maintained by slrohit.",
   "owner": {
-    "name": "SkewGuard contributors"
+    "name": "slrohit",
+    "url": "https://github.com/slrohit"
   },
   "plugins": [
     {
       "name": "skewguard",
       "source": "./",
-      "description": "Version-skew safety: directional compatibility, deployment-state and rollback analysis for AI coding agents."
+      "description": "Detect version compatibility risks across APIs, databases, queues, caches, deployments and rollbacks."
     }
   ]
 }

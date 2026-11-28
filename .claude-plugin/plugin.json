@@ -1,9 +1,11 @@
 {
   "name": "skewguard",
+  "displayName": "SkewGuard",
   "version": "0.2.0",
   "description": "Find compatibility failures between old and new versions that coexist during deployments, migrations and rollbacks.",
   "author": {
-    "name": "SkewGuard contributors"
+    "name": "slrohit",
+    "url": "https://github.com/slrohit"
   },
   "homepage": "https://github.com/slrohit/skewguard",
   "repository": "https://github.com/slrohit/skewguard",

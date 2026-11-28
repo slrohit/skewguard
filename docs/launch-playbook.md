@@ -84,7 +84,7 @@ Use [`demo`](../demo/): the happy-path tests pass, `simulate.py unsafe` shows th
 
 ### 4. Installation tutorial
 
-Short: `/plugin marketplace add slrohit/skewguard` → `/plugin install skewguard@skewguard` → ask "Is this change safe to deploy?" in a repo with a queue or migration. Long form: [installation.md](installation.md).
+Short: `/plugin install skewguard --marketplace slrohit/skewguard` → ask "Is this change safe to deploy?" in a repo with a queue or migration. Long form: [installation.md](installation.md).
 
 ### 5. Screen-recording script (≈90 seconds)
 

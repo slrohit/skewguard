@@ -22,7 +22,9 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ### Demo, packaging and docs
 - Added `demo`: runnable producer/worker versions, passing happy-path tests, a deterministic rollout simulator, version-skew tests and an illustrative report.
-- Added `.claude-plugin/marketplace.json` so the repository installs as a Claude Code plugin marketplace.
+- Added `.claude-plugin/marketplace.json` (marketplace `skewguard-marketplace`, plugin at `./`) so the repository installs as a Claude Code plugin marketplace: `/plugin install skewguard --marketplace slrohit/skewguard`.
+- `plugin.json`: added `displayName`, set `author` to the repository owner. Moved the repo-dev `CLAUDE.md` to `.claude/CLAUDE.md` so `claude plugin validate --strict` passes.
+- CI runs `claude plugin validate --strict` and the plugin-directory profile. Added `docs/ANTHROPIC_DIRECTORY_SUBMISSION.md`.
 - Rewrote README. Added `SECURITY.md`, `CODE_OF_CONDUCT.md`, `docs/installation.md`, issue and PR templates. CI now runs the validator and unit tests.
 
 ## 0.1.0 — Research prototype

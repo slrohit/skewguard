@@ -10,22 +10,22 @@ In Claude Code:
 
 ```text
 /plugin marketplace add slrohit/skewguard
-/plugin install skewguard@skewguard
+/plugin install skewguard@skewguard-marketplace
 ```
 
 From a shell:
 
 ```bash
 claude plugin marketplace add slrohit/skewguard
-claude plugin install skewguard@skewguard            # user scope (default)
-claude plugin install skewguard@skewguard -s project # share with a repository via .claude/settings.json
+claude plugin install skewguard@skewguard-marketplace            # user scope (default)
+claude plugin install skewguard@skewguard-marketplace -s project # share with a repository via .claude/settings.json
 ```
 
-Claude Code 2.1.275+ can do it in one step: `/plugin install skewguard --marketplace slrohit/skewguard`.
+One step: `/plugin install skewguard --marketplace slrohit/skewguard` in a session (Claude Code 2.1.275+), or `claude plugin install skewguard --marketplace slrohit/skewguard` from a shell (2.1.292+).
 
-To pin a version, add `#<tag>` to the marketplace source, e.g. `slrohit/skewguard#v0.2.0`, once tags are published.
+To pin a version, add `#<tag>` to the marketplace source, e.g. `slrohit/skewguard#skewguard--v0.2.0`, once that tag is published (tags come from `claude plugin tag`).
 
-Update: `claude plugin marketplace update skewguard`. Remove: `claude plugin uninstall skewguard@skewguard`.
+Update: `claude plugin update skewguard@skewguard-marketplace` (refreshes the marketplace; installs only when `version` changed; restart to apply). Remove: `claude plugin uninstall skewguard@skewguard-marketplace`.
 
 ## Standalone skill (no plugin)
 
