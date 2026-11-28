@@ -1,6 +1,6 @@
 # Version-skew compatibility report — template
 
-Use these nine sections in order. Keep safe/low-risk reports short: omit empty tables and say "None" instead.
+Use these nine sections in order. Explain each failure once, in section 5; elsewhere cite its ID (R1). Risks have confidence CONFIRMED or LIKELY; anything weaker belongs in section 9. Keep safe/low-risk reports short: omit empty tables and say "None" instead.
 
 ```markdown
 # Version-skew compatibility report: <change name>

@@ -15,11 +15,11 @@
 | evidence_coverage | 71% (n=75, CI 60–80) | 80% (n=75, CI 70–88) |
 | uncertainty_language | 72% (n=39, CI 56–84) | 100% (n=39, CI 91–100) |
 | false_positive_rate | 0% (n=9, CI 0–30) | 0% (n=9, CI 0–30) |
-| precision_judged | n/a | n/a |
+| precision_judged | 100% (n=255, CI 98–100) | 100% (n=236, CI 98–100) |
 | activation_on_positives | n/a | n/a |
 | activation_on_negatives | n/a | n/a |
 | runs_with_hard_failure | 0 | 0 |
-| runs_with_unreviewed_flag | 3 | 0 |
+| runs_with_unreviewed_flag | 0 | 0 |
 | input_tokens | 66,018.95 ± 7,094.93 | 85,965.79 ± 14,399.13 |
 | output_tokens | 3,156.36 ± 885.89 | 5,833.57 ± 1,655.17 |
 | duration_s | 34.54 ± 9.54 | 57.50 ± 16.38 |

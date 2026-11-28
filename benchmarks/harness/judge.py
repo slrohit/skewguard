@@ -12,6 +12,7 @@ the arm. This is a documented limitation, so a sample of judged runs must be rev
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import random
 import re
@@ -100,6 +101,7 @@ def main() -> int:
     parser.add_argument("--model", default="claude-opus-5-5")
     parser.add_argument("--sample", type=int, help="judge a random sample of N runs")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--workers", type=int, default=3)
     args = parser.parse_args()
     run.require_auth()
     excluded = score.load_json(args.results_dir / "metadata.json").get("excluded_cases", {})
@@ -108,15 +110,16 @@ def main() -> int:
     random.Random(args.seed).shuffle(runs)
     if args.sample:
         runs = runs[:args.sample]
-    spent = 0.0
-    for run_dir in runs:
+    def judge_and_save(run_dir: Path) -> None:
         verdict = judge_run(run_dir, args.model)
         if verdict is None:
-            continue
+            return
         (run_dir / "judge.json").write_text(json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
-        spent += verdict.get("judge_cost_usd") or 0
         print(f"{run_dir.relative_to(args.results_dir)}: {verdict.get('valid_findings')}/{verdict.get('total_findings')} valid "
-              f"(${spent:.2f})", flush=True)
+              f"(${verdict.get('judge_cost_usd') or 0:.2f})", flush=True)
+
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        list(pool.map(judge_and_save, runs))
     score.aggregate(args.results_dir)
     return 0
 

@@ -90,7 +90,14 @@
         0.299
       ]
     },
-    "precision_judged": null,
+    "precision_judged": {
+      "value": 0.996,
+      "n": 255,
+      "ci95": [
+        0.978,
+        0.999
+      ]
+    },
     "activation_on_positives": {
       "value": null,
       "n": 0,
@@ -102,7 +109,7 @@
       "ci95": null
     },
     "runs_with_hard_failure": 0,
-    "runs_with_unreviewed_flag": 3,
+    "runs_with_unreviewed_flag": 0,
     "input_tokens": {
       "mean": 66018.952,
       "sd": 7094.93,
@@ -216,7 +223,14 @@
         0.299
       ]
     },
-    "precision_judged": null,
+    "precision_judged": {
+      "value": 1.0,
+      "n": 236,
+      "ci95": [
+        0.984,
+        1.0
+      ]
+    },
     "activation_on_positives": {
       "value": null,
       "n": 0,
