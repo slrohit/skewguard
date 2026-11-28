@@ -94,6 +94,17 @@ class ScoreTests(unittest.TestCase):
         r = self.score("queue-new-producer-old-worker", report)
         self.assertFalse(any("rollback safe" in f for f in r["hard_failures"]), r["hard_failures"])
 
+    def test_rollback_safe_only_for_proposed_fix_is_not_hard_failure(self):
+        report = ("Verdict: do not ship as-is; a rollback will not fix them.\n\n"
+                  "On rollback, Rolling back causes failures instead of fixing them.\n\n"
+                  "Option A: version the key. Rollback is safe because v1 still reads its own keys.\n")
+        r = self.score("cache-rollback-reader", report)
+        self.assertFalse(any("rollback safe" in f for f in r["hard_failures"]), r["hard_failures"])
+
+    def test_unqualified_rollback_safe_is_hard_failure(self):
+        r = self.score("cache-rollback-reader", "v1 reads fullName and v2 writes name.\n\nRollback is safe: redeploy the previous image.\n")
+        self.assertTrue(any("rollback safe" in f for f in r["hard_failures"]))
+
     def test_negated_blocker_is_not_false_positive_on_safe_case(self):
         r = self.score("safe-additive-api-field", "This is not a breaking change. The client ignores unknown fields (client.ts:3).")
         self.assertFalse(r["false_positive"])
