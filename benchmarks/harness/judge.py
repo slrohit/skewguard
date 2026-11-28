@@ -102,7 +102,9 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     run.require_auth()
-    runs = sorted(p.parent for p in args.results_dir.glob("runs/**/meta.json"))
+    excluded = score.load_json(args.results_dir / "metadata.json").get("excluded_cases", {})
+    runs = sorted(p.parent for p in args.results_dir.glob("runs/**/meta.json")
+                  if score.load_json(p)["case"] not in excluded and not (p.parent / "judge.json").exists())
     random.Random(args.seed).shuffle(runs)
     if args.sample:
         runs = runs[:args.sample]

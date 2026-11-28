@@ -318,7 +318,8 @@ def per_case(scores: list[dict]) -> list[dict]:
 
 
 def aggregate(results_dir: Path) -> dict:
-    scores = [load_json(p) for p in sorted(results_dir.glob("runs/**/score.json"))]
+    excluded = load_json(results_dir / "metadata.json").get("excluded_cases", {})
+    scores = [s for p in sorted(results_dir.glob("runs/**/score.json")) if (s := load_json(p))["case"] not in excluded]
     arms = sorted({s["arm"] for s in scores})
     summary = {arm: summarize([s for s in scores if s["arm"] == arm]) for arm in arms}
     cases = per_case(scores)
