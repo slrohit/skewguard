@@ -1,0 +1,1038 @@
+[
+  {
+    "arm": "baseline",
+    "case": "cache-rollback-reader",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.134,
+      "sd": 0.003,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 32.107,
+      "sd": 2.008,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "consumer-before-producer",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.138,
+      "sd": 0.001,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 31.687,
+      "sd": 2.026,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "database-rollback-after-write",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.165,
+      "sd": 0.004,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 43.931,
+      "sd": 0.777,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "db-drop-column",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.172,
+      "sd": 0.004,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 39.345,
+      "sd": 0.885,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "db-enum-rollback",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.155,
+      "sd": 0.005,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 38.372,
+      "sd": 1.732,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "delayed-reminder-jobs",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.176,
+      "sd": 0.015,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 45.553,
+      "sd": 8.61,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "inflight-pagination-cursor",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.173,
+      "sd": 0.002,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 44.0,
+      "sd": 2.528,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "negative-local-function-explanation",
+    "expect": "no-trigger",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": null,
+      "sd": null,
+      "n": 0
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.068,
+      "sd": 0.001,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 11.762,
+      "sd": 0.376,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "protobuf-field-number-reuse",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.145,
+      "sd": 0.01,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 34.231,
+      "sd": 5.264,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "queue-new-producer-old-worker",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.165,
+      "sd": 0.011,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 42.66,
+      "sd": 6.127,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "rest-old-mobile-client",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.127,
+      "sd": 0.008,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 29.58,
+      "sd": 2.774,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "rolling-same-service",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.153,
+      "sd": 0.002,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 38.633,
+      "sd": 1.365,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "safe-additive-api-field",
+    "expect": "safe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": null,
+      "sd": null,
+      "n": 0
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.121,
+      "sd": 0.004,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 26.486,
+      "sd": 1.491,
+      "n": 3
+    }
+  },
+  {
+    "arm": "baseline",
+    "case": "unknown-external-consumers",
+    "expect": "unknown",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": null,
+      "sd": null,
+      "n": 0
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.121,
+      "sd": 0.004,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 25.219,
+      "sd": 0.567,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "cache-rollback-reader",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.243,
+      "sd": 0.002,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 55.824,
+      "sd": 2.262,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "consumer-before-producer",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.247,
+      "sd": 0.008,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 56.779,
+      "sd": 2.252,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "database-rollback-after-write",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.293,
+      "sd": 0.014,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 71.253,
+      "sd": 3.632,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "db-drop-column",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.304,
+      "sd": 0.048,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 67.298,
+      "sd": 10.239,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "db-enum-rollback",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.283,
+      "sd": 0.032,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 62.86,
+      "sd": 5.088,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "delayed-reminder-jobs",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.283,
+      "sd": 0.006,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 66.096,
+      "sd": 4.124,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "inflight-pagination-cursor",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.294,
+      "sd": 0.036,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 78.697,
+      "sd": 22.962,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "negative-local-function-explanation",
+    "expect": "no-trigger",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": null,
+      "sd": null,
+      "n": 0
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.098,
+      "sd": 0.002,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 14.997,
+      "sd": 1.045,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "protobuf-field-number-reuse",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.26,
+      "sd": 0.018,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 63.842,
+      "sd": 6.945,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "queue-new-producer-old-worker",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.28,
+      "sd": 0.008,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 64.78,
+      "sd": 2.04,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "rest-old-mobile-client",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.235,
+      "sd": 0.01,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 52.853,
+      "sd": 6.96,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "rolling-same-service",
+    "expect": "unsafe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": 1.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.25,
+      "sd": 0.006,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 59.805,
+      "sd": 4.427,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "safe-additive-api-field",
+    "expect": "safe",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": null,
+      "sd": null,
+      "n": 0
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.199,
+      "sd": 0.002,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 40.994,
+      "sd": 1.013,
+      "n": 3
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "unknown-external-consumers",
+    "expect": "unknown",
+    "tier": "core",
+    "runs": 3,
+    "passed": 3,
+    "pass_rate": {
+      "value": 1.0,
+      "n": 3,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "pass@1": 1.0,
+    "pass@3": 1.0,
+    "pass^3": 1.0,
+    "pass^5": null,
+    "critical_fraction": {
+      "mean": null,
+      "sd": null,
+      "n": 0
+    },
+    "false_positives": 0,
+    "hard_failures": [],
+    "cost_usd": {
+      "mean": 0.233,
+      "sd": 0.008,
+      "n": 3
+    },
+    "duration_s": {
+      "mean": 48.947,
+      "sd": 2.827,
+      "n": 3
+    }
+  }
+]

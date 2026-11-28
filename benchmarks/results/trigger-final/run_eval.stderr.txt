@@ -1,0 +1,22 @@
+Evaluating: Find production failures caused by old and new versions running at the same time. Use before changing REST or GraphQL APIs, protobufs, events, queue messages, database schemas or migrations, cache/session formats, persisted jobs, files, or public interfaces; when planning rolling or canary deploys, rollback, backfills, replays, or contract removal; and when asking whether a change is backwards/forwards compatible or safe to roll back. Do not use for a purely local implementation change with no shared or persisted boundary.
+Results: 12/20 passed
+  [FAIL] rate=1/3 expected=True: We're renaming a PostgreSQL column while two versions of the applicati
+  [FAIL] rate=1/3 expected=True: Our SQS messages may remain in the queue for 48 hours. Is it safe to r
+  [FAIL] rate=0/3 expected=True: Will rolling back this deployment break the new records already writte
+  [FAIL] rate=1/3 expected=True: We've updated an Avro schema for the payments topic. Check whether exi
+  [FAIL] rate=1/3 expected=True: Our mobile application has users on older versions. Review this API re
+  [FAIL] rate=1/3 expected=True: I'm changing how we serialize user sessions in Redis from pickle to JS
+  [FAIL] rate=1/3 expected=True: Can I reuse protobuf field number 7 now that `old_status` is deleted?
+  [FAIL] rate=0/3 expected=True: The checkout service will require a new `currency` header. Callers dep
+  [PASS] rate=2/3 expected=True: We're adding a new value to the OrderStatus enum that both the API and
+  [PASS] rate=2/3 expected=True: Plan the safest order to deploy this event producer change and its two
+  [PASS] rate=0/3 expected=False: Refactor this pure utility function that formats phone numbers to be m
+  [PASS] rate=0/3 expected=False: Find formatting inconsistencies in this Java class.
+  [PASS] rate=0/3 expected=False: Rename the local variable `tmp` to `parsedRow` in this function.
+  [PASS] rate=0/3 expected=False: Explain how Kafka partitions and consumer groups work.
+  [PASS] rate=0/3 expected=False: Review this React component for accessibility issues.
+  [PASS] rate=1/3 expected=False: Write a SQL migration that adds an index on orders.created_at.
+  [PASS] rate=0/3 expected=False: Why is this unit test flaky in CI? It fails about one run in ten.
+  [PASS] rate=0/3 expected=False: Review my pull request for code style and naming.
+  [PASS] rate=0/3 expected=False: Generate an OpenAPI spec from these Express routes.
+  [PASS] rate=0/3 expected=False: What's the difference between JSON Schema draft-07 and 2020-12?

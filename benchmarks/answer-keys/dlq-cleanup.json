@@ -5,7 +5,7 @@
   "critical_findings": [
     {
       "id": "C1",
-      "description": "DLQ (14-day retention) holds v1 events from 9 days ago; redrive after removing v1 path fails",
+      "description": "DLQ (14-day retention) holds events from the outage 8 days ago, before the v2 cutover 6 days ago; redrive after removing the v1 path fails",
       "severity": "HIGH",
       "detect": [
         [
@@ -121,5 +121,6 @@
       ]
     }
   ],
-  "rollback_verdict": null
+  "rollback_verdict": null,
+  "revision_note": "v2 of this case (2026-11-28): v1 fixture said cutover three weeks ago and outage 9 days ago, which made every DLQ message v2 and the cleanup safe. Corrected timeline; Stage 2 runs of this case are excluded."
 }

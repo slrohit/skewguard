@@ -1,0 +1,42 @@
+{
+  "precision": {
+    "value": 0.938,
+    "n": 32,
+    "ci95": [
+      0.799,
+      0.983
+    ]
+  },
+  "recall": {
+    "value": 1.0,
+    "n": 30,
+    "ci95": [
+      0.886,
+      1.0
+    ]
+  },
+  "false_activation_rate": {
+    "value": 0.067,
+    "n": 30,
+    "ci95": [
+      0.018,
+      0.213
+    ]
+  },
+  "missed_activation_rate": {
+    "value": 0.0,
+    "n": 30,
+    "ci95": [
+      0.0,
+      0.114
+    ]
+  },
+  "queries_passed": 19,
+  "queries": 20,
+  "counts": {
+    "tp": 30,
+    "fn": 0,
+    "fp": 2,
+    "tn": 28
+  }
+}

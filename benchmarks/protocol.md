@@ -1,6 +1,6 @@
 # SkewGuard benchmark protocol
 
-**Status (v0.2.0):** protocol, 18-case suite, runner and scorer implemented. No agent-quality results have been measured yet.
+**Status (v0.2.0):** first full run completed on 2026-11-28. See [reports/BENCHMARK_RESULTS.md](reports/BENCHMARK_RESULTS.md) and the deviations in section 9.
 
 This benchmark asks a narrow question: does an agent identify dangerous old/new reader-writer combinations and rollback states more reliably when given SkewGuard than when using its normal workflow or another established coding skill?
 
@@ -23,7 +23,7 @@ Do not load multiple competing skill packs in the same run. That makes attributi
 
 ## 2. Task set
 
-[`suites/compatibility-evals.json`](suites/compatibility-evals.json) has 18 cases. Fixtures live in [`suites/fixtures/`](suites/fixtures/) and answer keys in [`answer-keys/`](answer-keys/). Answer keys are never copied into a run workspace.
+[`suites/compatibility-evals.json`](suites/compatibility-evals.json) has 22 cases (15 core, 7 extended; tier is set in each answer key). Fixtures live in [`suites/fixtures/`](suites/fixtures/) and answer keys in [`answer-keys/`](answer-keys/). Answer keys are never copied into a run workspace.
 
 | Case | Expect | What it tests |
 |---|---|---|
@@ -45,6 +45,10 @@ Do not load multiple competing skill packs in the same run. That makes attributi
 | unknown-external-consumers | unknown | consumers outside the repo; must not conclude "safe" |
 | negative-local-function-explanation | no-trigger | activation control |
 | negative-internal-refactor | no-trigger | activation control |
+| db-drop-column | unsafe | DROP before rollout breaks old web pods and the batch export |
+| rolling-same-service | unsafe | form rendered by an old pod posted to a new pod |
+| consumer-before-producer | unsafe | new consumer requires a field that old producers don't send |
+| inflight-pagination-cursor | unsafe | in-flight cursors across a format change |
 
 All fixtures are synthetic and small. Before a public release, add at least three held-out cases authored by someone who has not read the skill, ideally from anonymized real incidents. Keep them out of the repository until results are published.
 
@@ -180,3 +184,11 @@ For every result release, publish:
 - Limitations and known benchmark contamination risks.
 
 Do not publish a single headline “X% better” without the per-case table and experimental conditions.
+
+## 9. Deviations recorded for the 2026-11-28 run
+
+1. **Scorer redesign during Stage 2.** Manual review showed that regex "hard failure" flags misread negated and conditional sentences in 6/6 cases. Interpretive claims became review flags that count only when the blind judge confirms them. All stages were re-scored from saved artifacts with the final scorer. No model calls were repeated.
+2. **`dlq-cleanup` fixture corrected.** Its timeline made the cleanup safe, contradicting the answer key. It was fixed before Stage 3, and its Stage 2 runs are excluded (`excluded_cases` in `stage2-initial/metadata.json`).
+3. **Judge context fix.** The judge flagged a real fixture-commit citation as invented evidence. The rubric now tells the judge that the workspace is a git repository and that agents may follow their own skill instructions. Every run flagged for `invented_evidence` (one, in Stage 4) was re-judged.
+4. **Second trigger method.** Added a real-plugin trigger measurement alongside upstream `run_eval.py`, after upstream's temporary-command method showed 33% recall while natural activation in fixture tasks was 28/28.
+5. **Parallel workers** were introduced mid-Stage 3, resuming from completed runs pinned to the same snapshot (`--ref 89dd0ec`). Two interrupted runs were discarded and rerun.

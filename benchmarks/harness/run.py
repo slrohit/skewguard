@@ -26,6 +26,8 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -219,6 +221,37 @@ def parse_stream(lines: list[str]) -> dict:
     return {"tools": tools, "skills": skills, "bash": bash, "init": init, "result": result}
 
 
+RATE_LIMIT_MARKERS = ("rate limit", "rate_limit", "usage limit", "overloaded", "429", "529")
+RATE_LIMIT_WAITS_S = (300, 600, 900, 1800, 1800, 3600)
+
+
+def invoke_claude(cmd: list[str], cwd: Path, env: dict[str, str], timeout: int) -> tuple[str, str, int]:
+    try:
+        proc = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+        return proc.stdout, proc.stderr, proc.returncode
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        return stdout, "timeout", -1
+
+
+def hit_rate_limit(stdout: str, stderr: str, code: int) -> bool:
+    result = parse_stream(stdout.splitlines())["result"]
+    failed = code != 0 or result.get("is_error") or result.get("terminal_reason") == "api_error"
+    tail = (stderr + stdout[-4000:]).lower()
+    return bool(failed) and any(marker in tail for marker in RATE_LIMIT_MARKERS)
+
+
+def invoke_with_rate_limit_retry(cmd, cwd, env, timeout) -> tuple[str, str, int, int]:
+    """Pause and retry on rate limits; never retry ordinary failures (that would bias results)."""
+    for attempt, wait in enumerate((*RATE_LIMIT_WAITS_S, None)):
+        stdout, stderr, code = invoke_claude(cmd, cwd, env, timeout)
+        if wait is None or not hit_rate_limit(stdout, stderr, code):
+            return stdout, stderr, code, attempt
+        print(f"  rate limited; waiting {wait // 60} min before retry {attempt + 1}", flush=True)
+        time.sleep(wait)
+    return stdout, stderr, code, attempt
+
+
 def run_one(job: dict, args: argparse.Namespace, runs_dir: Path) -> dict:
     case, arm, rep = job["case"], job["arm"], job["rep"]
     run_dir = runs_dir / arm["name"] / case["id"] / f"run-{rep}"
@@ -231,12 +264,7 @@ def run_one(job: dict, args: argparse.Namespace, runs_dir: Path) -> dict:
     env = isolated_env(config_dir if args.isolation != "user" else None)
 
     started = time.monotonic()
-    try:
-        proc = subprocess.run(cmd, cwd=workspace, env=env, capture_output=True, text=True, timeout=args.timeout)
-        stdout, stderr, code = proc.stdout, proc.stderr, proc.returncode
-    except subprocess.TimeoutExpired as exc:
-        stdout = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        stderr, code = "timeout", -1
+    stdout, stderr, code, retries = invoke_with_rate_limit_retry(cmd, workspace, env, args.timeout)
     wall_ms = int((time.monotonic() - started) * 1000)
 
     (run_dir / "transcript.jsonl").write_text(stdout, encoding="utf-8")
@@ -253,7 +281,7 @@ def run_one(job: dict, args: argparse.Namespace, runs_dir: Path) -> dict:
         "model_requested": args.model, "model_reported": parsed["init"].get("model"),
         "claude_code_version": parsed["init"].get("claude_code_version"),
         "plugins_loaded": parsed["init"].get("plugins"), "prompt": prompt,
-        "exit_code": code, "is_error": bool(result.get("is_error")) or code != 0,
+        "exit_code": code, "rate_limit_retries": retries, "is_error": bool(result.get("is_error")) or code != 0,
         "terminal_reason": result.get("terminal_reason") or result.get("subtype"),
         "final_message": result.get("result", ""), "usage": result.get("usage", {}),
         "total_cost_usd": result.get("total_cost_usd"),
@@ -304,6 +332,8 @@ def main() -> int:
     parser.add_argument("--budget-usd", type=float, default=None, help="stop before starting a run once spend reaches this")
     parser.add_argument("--run-id", help="results/<run-id> (default: timestamp)")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--workers", type=int, default=1, help="parallel runs (each is an independent claude -p)")
+    parser.add_argument("--resume", action="store_true", help="continue an existing --run-id; finished runs are kept")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -327,8 +357,13 @@ def main() -> int:
     run_id = args.run_id or datetime.now().strftime("%Y%m%d-%H%M%S")
     out = BENCH / "results" / run_id
     runs_dir = out / "runs"
-    runs_dir.mkdir(parents=True, exist_ok=False)
+    if out.exists() and not args.resume:
+        sys.exit(f"{out} exists; pass --resume to continue it")
+    runs_dir.mkdir(parents=True, exist_ok=True)
     claude_version = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip()
+    previous = json.loads((out / "metadata.json").read_text()) if (out / "metadata.json").is_file() else {}
+    if previous and previous["skewguard"]["commit"] != snapshot["commit"]:
+        sys.exit(f"cannot resume: {run_id} tested {previous['skewguard']['commit'][:10]}, HEAD snapshot is {snapshot['commit'][:10]}")
     metadata = {
         "run_id": run_id, "started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "harness_version": HARNESS_VERSION, "harness": "benchmarks/harness/run.py",
@@ -344,18 +379,35 @@ def main() -> int:
     }
     (out / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
-    spent = 0.0
-    for i, job in enumerate(jobs, 1):
-        if args.budget_usd is not None and spent >= args.budget_usd:
-            print(f"budget reached (${spent:.2f}); stopping before run {i}. Results are PARTIAL.")
-            break
+    done = {str(p.parent.relative_to(runs_dir)) for p in runs_dir.glob("*/*/*/score.json")}
+    for stale in [d for d in runs_dir.glob("*/*/*") if str(d.relative_to(runs_dir)) not in done]:
+        shutil.rmtree(stale)  # interrupted run: no score, rerun it
+    pending = [j for j in jobs if f"{j['arm']['name']}/{j['case']['id']}/run-{j['rep']}" not in done]
+    spent = sum(score.load_json(runs_dir / d / "score.json").get("cost_usd") or 0 for d in done)
+    lock = threading.Lock()
+    counter = {"n": len(done)}
+    metadata["workers"] = max(args.workers, previous.get("workers", 1))
+    print(f"{len(done)} runs already complete; {len(pending)} to go with {args.workers} workers", flush=True)
+
+    def execute(job: dict) -> None:
+        nonlocal spent
+        with lock:
+            if args.budget_usd is not None and spent >= args.budget_usd:
+                return
         s = run_one(job, args, runs_dir)
-        spent += s["cost_usd"] or 0
-        metadata["completed_runs"] = i
-        crit = sum(c["found"] for c in s["critical_findings"])
-        print(f"[{i}/{len(jobs)}] {job['arm']['name']:<22} {job['case']['id']:<36} r{job['rep']} "
-              f"pass={s['passed']!s:<5} crit={crit}/{len(s['critical_findings'])} fp={s['false_positive']!s:<5} "
-              f"act={s['skill_activated']} ${s['cost_usd'] or 0:.3f} total=${spent:.2f}", flush=True)
+        with lock:
+            spent += s["cost_usd"] or 0
+            counter["n"] += 1
+            crit = sum(c["found"] for c in s["critical_findings"])
+            print(f"[{counter['n']}/{len(jobs)}] {job['arm']['name']:<22} {job['case']['id']:<36} r{job['rep']} "
+                  f"pass={s['passed']!s:<5} crit={crit}/{len(s['critical_findings'])} fp={s['false_positive']!s:<5} "
+                  f"act={s['skill_activated']} ${s['cost_usd'] or 0:.3f} total=${spent:.2f}", flush=True)
+
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        list(pool.map(execute, pending))
+    metadata["completed_runs"] = counter["n"]
+    if args.budget_usd is not None and spent >= args.budget_usd and counter["n"] < len(jobs):
+        print(f"budget reached (${spent:.2f}). Results are PARTIAL.")
     metadata["complete"] = metadata["completed_runs"] == len(jobs)
     metadata["finished"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     metadata["total_cost_usd"] = round(spent, 2)

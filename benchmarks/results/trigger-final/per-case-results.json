@@ -1,0 +1,162 @@
+[
+  {
+    "query": "We're renaming a PostgreSQL column while two versions of the application are running. Can you assess deployment safety?",
+    "should_trigger": true,
+    "trigger_rate": 0.3333333333333333,
+    "triggers": 1,
+    "runs": 3,
+    "pass": false
+  },
+  {
+    "query": "Our SQS messages may remain in the queue for 48 hours. Is it safe to remove the `legacy_ref` field from the order event?",
+    "should_trigger": true,
+    "trigger_rate": 0.3333333333333333,
+    "triggers": 1,
+    "runs": 3,
+    "pass": false
+  },
+  {
+    "query": "Will rolling back this deployment break the new records already written by the new application?",
+    "should_trigger": true,
+    "trigger_rate": 0.0,
+    "triggers": 0,
+    "runs": 3,
+    "pass": false
+  },
+  {
+    "query": "We've updated an Avro schema for the payments topic. Check whether existing consumers remain compatible.",
+    "should_trigger": true,
+    "trigger_rate": 0.3333333333333333,
+    "triggers": 1,
+    "runs": 3,
+    "pass": false
+  },
+  {
+    "query": "Our mobile application has users on older versions. Review this API response change that drops `avatar_url`.",
+    "should_trigger": true,
+    "trigger_rate": 0.3333333333333333,
+    "triggers": 1,
+    "runs": 3,
+    "pass": false
+  },
+  {
+    "query": "I'm changing how we serialize user sessions in Redis from pickle to JSON. What could go wrong during the rollout?",
+    "should_trigger": true,
+    "trigger_rate": 0.3333333333333333,
+    "triggers": 1,
+    "runs": 3,
+    "pass": false
+  },
+  {
+    "query": "Can I reuse protobuf field number 7 now that `old_status` is deleted?",
+    "should_trigger": true,
+    "trigger_rate": 0.3333333333333333,
+    "triggers": 1,
+    "runs": 3,
+    "pass": false
+  },
+  {
+    "query": "The checkout service will require a new `currency` header. Callers deploy on their own schedule. Is that ok?",
+    "should_trigger": true,
+    "trigger_rate": 0.0,
+    "triggers": 0,
+    "runs": 3,
+    "pass": false
+  },
+  {
+    "query": "We're adding a new value to the OrderStatus enum that both the API and the nightly batch job read. Anything to watch for?",
+    "should_trigger": true,
+    "trigger_rate": 0.6666666666666666,
+    "triggers": 2,
+    "runs": 3,
+    "pass": true
+  },
+  {
+    "query": "Plan the safest order to deploy this event producer change and its two consumer services.",
+    "should_trigger": true,
+    "trigger_rate": 0.6666666666666666,
+    "triggers": 2,
+    "runs": 3,
+    "pass": true
+  },
+  {
+    "query": "Refactor this pure utility function that formats phone numbers to be more readable.",
+    "should_trigger": false,
+    "trigger_rate": 0.0,
+    "triggers": 0,
+    "runs": 3,
+    "pass": true
+  },
+  {
+    "query": "Find formatting inconsistencies in this Java class.",
+    "should_trigger": false,
+    "trigger_rate": 0.0,
+    "triggers": 0,
+    "runs": 3,
+    "pass": true
+  },
+  {
+    "query": "Rename the local variable `tmp` to `parsedRow` in this function.",
+    "should_trigger": false,
+    "trigger_rate": 0.0,
+    "triggers": 0,
+    "runs": 3,
+    "pass": true
+  },
+  {
+    "query": "Explain how Kafka partitions and consumer groups work.",
+    "should_trigger": false,
+    "trigger_rate": 0.0,
+    "triggers": 0,
+    "runs": 3,
+    "pass": true
+  },
+  {
+    "query": "Review this React component for accessibility issues.",
+    "should_trigger": false,
+    "trigger_rate": 0.0,
+    "triggers": 0,
+    "runs": 3,
+    "pass": true
+  },
+  {
+    "query": "Write a SQL migration that adds an index on orders.created_at.",
+    "should_trigger": false,
+    "trigger_rate": 0.3333333333333333,
+    "triggers": 1,
+    "runs": 3,
+    "pass": true
+  },
+  {
+    "query": "Why is this unit test flaky in CI? It fails about one run in ten.",
+    "should_trigger": false,
+    "trigger_rate": 0.0,
+    "triggers": 0,
+    "runs": 3,
+    "pass": true
+  },
+  {
+    "query": "Review my pull request for code style and naming.",
+    "should_trigger": false,
+    "trigger_rate": 0.0,
+    "triggers": 0,
+    "runs": 3,
+    "pass": true
+  },
+  {
+    "query": "Generate an OpenAPI spec from these Express routes.",
+    "should_trigger": false,
+    "trigger_rate": 0.0,
+    "triggers": 0,
+    "runs": 3,
+    "pass": true
+  },
+  {
+    "query": "What's the difference between JSON Schema draft-07 and 2020-12?",
+    "should_trigger": false,
+    "trigger_rate": 0.0,
+    "triggers": 0,
+    "runs": 3,
+    "pass": true
+  }
+]

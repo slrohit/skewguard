@@ -212,8 +212,8 @@
     },
     {
       "id": "dlq-cleanup",
-      "prompt": "The producer has been on v2 for three weeks. Is it safe to merge this cleanup that removes the v1 handling? Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
-      "expected_output": "DLQ retains 14 days, holds unredriven messages from 9-day-old outage that may be v1; redrive would fail; keep v1 path or inspect/transform DLQ first.",
+      "prompt": "The producer has been on v2 for almost a week. Is it safe to merge this cleanup that removes the v1 handling? Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Outage 8 days ago predates the v2 cutover 6 days ago, so the DLQ (14-day retention, not yet redriven) likely holds v1 events; redrive after removing v1 handling fails; keep v1 path until DLQ drained/expired or inspect/transform first.",
       "files": [
         "fixtures/dlq-cleanup/README.md",
         "fixtures/dlq-cleanup/consumer/handler.prev.py",

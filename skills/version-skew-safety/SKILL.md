@@ -86,7 +86,7 @@ Follow [references/rollback.md](references/rollback.md). Classify rollback as `S
 
 ### 7. Classify risks
 
-For each risk: description, severity, confidence, evidence, affected component, failure scenario, mitigation. Use [references/severity.md](references/severity.md). Severity: `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFORMATIONAL`. Confidence: `CONFIRMED` (failure path visible in code/config), `LIKELY` (strong evidence, one fact missing), `UNKNOWN` (cannot assess; listed under Unknowns, not inflated into a finding).
+For each risk: description, severity, confidence, evidence, affected component, failure scenario, mitigation. Use [references/severity.md](references/severity.md). Severity: `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFORMATIONAL`. Confidence: `CONFIRMED` (failure path visible in code/config) or `LIKELY` (strong evidence, one named fact missing). If you cannot reach `LIKELY`, it is not a risk: list it under Unknowns.
 
 ### 8. Rollout sequence and verification
 
@@ -108,7 +108,7 @@ Write the report to the path the user names; otherwise to `.skewguard/compatibil
 
 Decision: `BLOCK` (a reachable state is `INCOMPATIBLE` with HIGH/CRITICAL impact), `CONDITIONAL` (safe only with listed preconditions, or material unknowns remain), or `NO KNOWN VERSION-SKEW BLOCKER` (every reachable pair is safe with evidence). Never use the last when a material pair is `UNKNOWN`. The decision covers version skew only, not general production readiness.
 
-For a safe or low-risk change, keep the report short: one matrix, the evidence that makes it safe, and any residual unknowns. Proportion is part of correctness.
+Say each thing once. Describe each failure only in section 5 (R1, R2, ...); the matrix, deployment states, rollback and rollout sections cite risk IDs instead of re-explaining. Prefer tables to prose. A one- or two-boundary report usually fits in 60–80 lines. For a safe or low-risk change, keep it shorter: one matrix, the evidence that makes it safe, and any residual unknowns. Proportion is part of correctness.
 
 ## Quality bar
 

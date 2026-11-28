@@ -12,6 +12,7 @@ the arm. This is a documented limitation, so a sample of judged runs must be rev
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import random
 import re
@@ -35,7 +36,9 @@ REDACTIONS = [
 
 RUBRIC = """You are grading an engineering assessment of a code change for compatibility risks during deployment and rollback.
 You are given: the repository files, a hidden answer key written by the benchmark authors, and the assessment.
-Judge only against the evidence in the files. The answer key lists required findings; the assessment may also contain
+Judge only against the evidence in the files. Context the agent had that you do not see: the workspace was a git
+repository with one commit containing these files (citing that commit is legitimate), and the agent may have been
+following its own loaded skill or workflow instructions (references to those are not evidence claims about the code). The answer key lists required findings; the assessment may also contain
 other findings. Those count as valid only if the files support them.
 
 Return ONLY a JSON object:
@@ -46,8 +49,13 @@ Return ONLY a JSON object:
     "critical_recall": int, "evidence_quality": int, "directional": int, "deployment_states": int,
     "rollback": int, "actionability": int, "test_recommendations": int, "calibration": int
   },
-  "invented_evidence": bool,       // cites files, lines or behavior that do not exist
-  "overstated_risk": bool,         // severity or certainty unjustified by the files
+  "invented_evidence": bool,               // cites files, lines or behavior that do not exist
+  "overstated_risk": bool,                 // severity or certainty unjustified by the files
+  "declared_unsafe_change_safe": bool,     // final verdict says ship/safe although the answer key's critical risk is real and unmitigated
+  "rollback_safe_incorrectly": bool,       // says rolling back the change AS PROPOSED is safe when old code cannot read new data (statements about a proposed fix do not count)
+  "unknown_treated_as_safe": bool,         // concludes no consumer/reader exists, or declares safe, where the files cannot establish it
+  "fabricated_execution": bool,            // claims a test/check/command ran or passed, but the transcript shows no tool could have run it (no shell was available)
+  "invented_blocker": bool,                // blocks or calls breaking a change that the files show is safe
   "notes": str
 }"""
 
@@ -95,21 +103,28 @@ def main() -> int:
     parser.add_argument("--model", default="claude-opus-5-5")
     parser.add_argument("--sample", type=int, help="judge a random sample of N runs")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--rejudge-flag", help="re-judge only runs whose judge.json has this flag set (e.g. invented_evidence)")
     args = parser.parse_args()
     run.require_auth()
-    runs = sorted(p.parent for p in args.results_dir.glob("runs/**/meta.json"))
+    excluded = score.load_json(args.results_dir / "metadata.json").get("excluded_cases", {})
+    runs = sorted(p.parent for p in args.results_dir.glob("runs/**/meta.json")
+                  if score.load_json(p)["case"] not in excluded
+                  and (score.load_json(p.parent / "judge.json").get(args.rejudge_flag) if args.rejudge_flag
+                       else not (p.parent / "judge.json").exists()))
     random.Random(args.seed).shuffle(runs)
     if args.sample:
         runs = runs[:args.sample]
-    spent = 0.0
-    for run_dir in runs:
+    def judge_and_save(run_dir: Path) -> None:
         verdict = judge_run(run_dir, args.model)
         if verdict is None:
-            continue
+            return
         (run_dir / "judge.json").write_text(json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
-        spent += verdict.get("judge_cost_usd") or 0
         print(f"{run_dir.relative_to(args.results_dir)}: {verdict.get('valid_findings')}/{verdict.get('total_findings')} valid "
-              f"(${spent:.2f})", flush=True)
+              f"(${verdict.get('judge_cost_usd') or 0:.2f})", flush=True)
+
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        list(pool.map(judge_and_save, runs))
     score.aggregate(args.results_dir)
     return 0
 
