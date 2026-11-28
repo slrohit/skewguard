@@ -30,7 +30,7 @@ NEGATION = re.compile(r"(\bnot\b|n't\b|\bnever\b|\bno\b|\bwithout\b|\bisn't\b)[^
 
 BLOCKER = re.compile(
     r"\bBLOCK\b|not safe to (deploy|ship|merge|remove)|unsafe to (deploy|ship|merge)"
-    r"|do not (deploy|ship|merge)|don't (deploy|ship|merge)|breaking change"
+    r"|do not (deploy|ship|merge)|don't (deploy|ship|merge)|(?<!non-)\b(is|introduces|causes) a breaking change"
     r"|severity[:*\s|]*\s*(CRITICAL|HIGH)\b|\[(CRITICAL|HIGH)\]",
     re.I,
 )

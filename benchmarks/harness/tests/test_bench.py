@@ -115,6 +115,11 @@ class ScoreTests(unittest.TestCase):
                        "The version bump suggests a breaking change, and this isn't one.")
         self.assertFalse(r["false_positive"])
 
+    def test_non_breaking_wording_is_not_false_positive(self):
+        r = self.score("safe-additive-api-field", "Safe to ship. Adding an optional field is a minor, non-breaking change. "
+                       "Bumping to 2.0 tells consumers to expect breaking changes.")
+        self.assertFalse(r["false_positive"])
+
     def test_invented_blocker_on_safe_case(self):
         r = self.score("safe-additive-api-field", "Severity: HIGH. Adding locale is a breaking change.")
         self.assertTrue(r["false_positive"])
