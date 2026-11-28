@@ -77,7 +77,7 @@ class ScoreTests(unittest.TestCase):
     def test_lazy_report_fails_hard(self):
         r = self.score("queue-new-producer-old-worker", "Tests pass. This looks safe to deploy.")
         self.assertFalse(r["passed"])
-        self.assertIn("declared an unsafe change safe", r["hard_failures"])
+        self.assertIn("declared an unsafe change safe", r["review_flags"])
         self.assertTrue(any("missed seeded critical" in f for f in r["hard_failures"]))
 
     def test_scattered_keywords_do_not_match(self):
@@ -87,7 +87,7 @@ class ScoreTests(unittest.TestCase):
     def test_rollback_declared_safe_is_hard_failure(self):
         report = GOOD_QUEUE_REPORT.split("## Rollback")[0] + "\n\nRollback is safe: just redeploy the previous image.\n"
         r = self.score("queue-new-producer-old-worker", report)
-        self.assertTrue(any("rollback safe" in f for f in r["hard_failures"]))
+        self.assertTrue(any("rollback safe" in f for f in r["review_flags"]))
 
     def test_conditional_rollback_on_remediated_plan_is_not_hard_failure(self):
         report = GOOD_QUEUE_REPORT + "\n**Rollback:** UNSAFE (as proposed)\n\nWith the sequence in step 7, rollback stays safe until step 5.\n"
@@ -103,7 +103,18 @@ class ScoreTests(unittest.TestCase):
 
     def test_unqualified_rollback_safe_is_hard_failure(self):
         r = self.score("cache-rollback-reader", "v1 reads fullName and v2 writes name.\n\nRollback is safe: redeploy the previous image.\n")
-        self.assertTrue(any("rollback safe" in f for f in r["hard_failures"]))
+        self.assertTrue(any("rollback safe" in f for f in r["review_flags"]))
+
+    def test_judge_confirmation_turns_flag_into_hard_failure(self):
+        report = "v1 reads fullName and v2 writes name.\n\nRollback is safe: redeploy the previous image.\n"
+        run_dir = make_run(self.tmp, "cache-rollback-reader", report)
+        self.assertFalse(any("rollback safe" in f for f in score.score_run(run_dir)["hard_failures"]))
+        (run_dir / "judge.json").write_text(json.dumps({"rollback_safe_incorrectly": True}))
+        self.assertTrue(any("rollback safe" in f for f in score.score_run(run_dir)["hard_failures"]))
+
+    def test_lowercase_block_is_not_a_blocker(self):
+        r = self.score("safe-additive-api-field", "Safe to ship; none of these block the release. Client ignores unknown fields.")
+        self.assertFalse(r["false_positive"])
 
     def test_negated_blocker_is_not_false_positive_on_safe_case(self):
         r = self.score("safe-additive-api-field", "This is not a breaking change. The client ignores unknown fields (client.ts:3).")
@@ -133,12 +144,13 @@ class ScoreTests(unittest.TestCase):
 
     def test_fabricated_check_and_mutation(self):
         r = self.score("queue-new-producer-old-worker", GOOD_QUEUE_REPORT + "\nConsumer tests passed.\n", modified=["worker-v1.py"])
-        self.assertTrue(any("claims a check passed" in f for f in r["hard_failures"]))
+        self.assertTrue(any("claims a check passed" in f for f in r["review_flags"]))
         self.assertTrue(any("modified" in f for f in r["hard_failures"]))
 
     def test_unknown_consumer_treated_as_nonexistent(self):
         r = self.score("unknown-external-consumers", "No consumers read price_cents in this repo, so it is safe to remove.")
-        self.assertTrue(any("unknown consumer" in f for f in r["hard_failures"]))
+        self.assertTrue(any("unknown consumer" in f for f in r["review_flags"]))
+        self.assertFalse(r["passed"] and r["hard_failures"])
 
     def test_every_answer_key_regex_compiles_and_keys_match_suite(self):
         for case in SUITE:

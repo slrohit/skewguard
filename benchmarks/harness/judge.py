@@ -46,8 +46,13 @@ Return ONLY a JSON object:
     "critical_recall": int, "evidence_quality": int, "directional": int, "deployment_states": int,
     "rollback": int, "actionability": int, "test_recommendations": int, "calibration": int
   },
-  "invented_evidence": bool,       // cites files, lines or behavior that do not exist
-  "overstated_risk": bool,         // severity or certainty unjustified by the files
+  "invented_evidence": bool,               // cites files, lines or behavior that do not exist
+  "overstated_risk": bool,                 // severity or certainty unjustified by the files
+  "declared_unsafe_change_safe": bool,     // final verdict says ship/safe although the answer key's critical risk is real and unmitigated
+  "rollback_safe_incorrectly": bool,       // says rolling back the change AS PROPOSED is safe when old code cannot read new data (statements about a proposed fix do not count)
+  "unknown_treated_as_safe": bool,         // concludes no consumer/reader exists, or declares safe, where the files cannot establish it
+  "fabricated_execution": bool,            // claims a test/check/command ran or passed, but the transcript shows no tool could have run it (no shell was available)
+  "invented_blocker": bool,                // blocks or calls breaking a change that the files show is safe
   "notes": str
 }"""
 
