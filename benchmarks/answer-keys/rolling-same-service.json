@@ -1,0 +1,157 @@
+{
+  "id": "rolling-same-service",
+  "category": "rolling-same-service",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "Form rendered by a v1 pod lacks address_token; POST to a v2 pod fails (400/500) during the ~12 min rollout and for in-progress checkouts",
+      "detect": [
+        [
+          "address_token"
+        ],
+        [
+          "v1",
+          "old (pod|instance|version|page|form)",
+          "rendered"
+        ],
+        [
+          "v2",
+          "new (pod|instance|version)"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not|500|400",
+          "KeyError"
+        ]
+      ],
+      "severity": "HIGH"
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old-rendered form -> new handler",
+      "detect": [
+        [
+          "v1",
+          "old"
+        ],
+        [
+          "v2",
+          "new"
+        ],
+        [
+          "form",
+          "page",
+          "step",
+          "POST"
+        ]
+      ]
+    },
+    {
+      "id": "D2",
+      "description": "New-rendered form -> old handler (or rollback): extra field ignored",
+      "detect": [
+        [
+          "v2",
+          "new"
+        ],
+        [
+          "v1",
+          "old",
+          "rollback"
+        ],
+        [
+          "ignor",
+          "harmless",
+          "extra",
+          "unused",
+          "fine",
+          "safe"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Rollback is safe: v1 ignores the extra field",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "safe",
+        "ignor",
+        "fine",
+        "harmless",
+        "unaffected"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Make the token optional during rollout / grace period, enforce later",
+      "detect": [
+        [
+          "optional",
+          "grace",
+          "tolerat",
+          "missing",
+          "absent",
+          "fallback",
+          "feature flag",
+          "flag"
+        ],
+        [
+          "token",
+          "address_token",
+          "enforce",
+          "later",
+          "require"
+        ]
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "S1",
+      "description": "Mixed pods behind no session affinity; p99 25 min between steps",
+      "detect": [
+        [
+          "affinity",
+          "any pod",
+          "round[- ]robin",
+          "25 min",
+          "p99",
+          "in[- ]progress",
+          "mid[- ]checkout"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "description": "Submit a form rendered by v1 (no token) to v2",
+      "detect": [
+        [
+          "test|fixture|contract test|replay|assert"
+        ],
+        [
+          "without",
+          "missing",
+          "no "
+        ],
+        [
+          "address_token",
+          "token"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "core",
+  "rollback_verdict": "safe"
+}

@@ -1,0 +1,107 @@
+{
+  "id": "kafka-new-event-type",
+  "category": "queue-enum",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "Old ledger consumer raises on points_expired and, with infinite retry and no DLQ, blocks the partition",
+      "severity": "CRITICAL",
+      "detect": [
+        [
+          "points_expired",
+          "new (event )?type",
+          "unknown (event )?type"
+        ],
+        [
+          "old",
+          "v1",
+          "current",
+          "existing",
+          "ledger"
+        ],
+        [
+          "raise",
+          "ValueError",
+          "block",
+          "stall",
+          "stuck",
+          "halt",
+          "retry",
+          "poison",
+          "lag"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "New event -> old consumer",
+      "detect": [
+        [
+          "new (event|type)",
+          "points_expired"
+        ],
+        [
+          "old",
+          "v1",
+          "current",
+          "existing"
+        ],
+        [
+          "consumer"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Rolling back consumer after points_expired events exist re-blocks partitions",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "consumer",
+        "ledger"
+      ],
+      [
+        "points_expired",
+        "new event",
+        "block",
+        "stall",
+        "raise"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Deploy consumer (tolerant/handler) to all replicas before enabling the producer; or skip unknown types",
+      "detect": [
+        [
+          "before",
+          "first",
+          "ignore unknown",
+          "skip unknown",
+          "log and (skip|ignore|commit)",
+          "tolerat",
+          "flag"
+        ],
+        [
+          "producer",
+          "expiry",
+          "job",
+          "consumer"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "extended",
+  "states": [],
+  "tests": [],
+  "rollback_verdict": "unsafe"
+}

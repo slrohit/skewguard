@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/slrohit/skewguard/benchmarks/schemas/benchmark.schema.json",
+  "title": "SkewGuard benchmark result files",
+  "description": "Schemas for benchmarks/results/<run-id>/{metadata,summary,per-case-results}.json. Suite A (compatibility) and Suite B (trigger) share metadata fields.",
+  "$defs": {
+    "rate": {
+      "type": ["object", "null"],
+      "required": ["value", "n", "ci95"],
+      "properties": {
+        "value": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "n": {"type": "integer", "minimum": 0},
+        "ci95": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+      }
+    },
+    "meanSd": {
+      "type": "object",
+      "required": ["mean", "sd", "n"],
+      "properties": {"mean": {"type": ["number", "null"]}, "sd": {"type": ["number", "null"]}, "n": {"type": "integer"}}
+    },
+    "snapshot": {
+      "type": "object",
+      "required": ["commit", "plugin_version", "skill_version", "skill_sha256"],
+      "properties": {
+        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "plugin_version": {"type": "string"},
+        "skill_version": {"type": "string"},
+        "skill_sha256": {"type": "string"},
+        "dirty_allowed": {"type": "boolean"}
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["run_id", "skewguard", "model", "claude_code_version", "complete"],
+      "properties": {
+        "run_id": {"type": "string"},
+        "suite": {"type": "string"},
+        "skewguard": {"$ref": "#/$defs/snapshot"},
+        "model": {"type": "string"},
+        "claude_code_version": {"type": "string"},
+        "isolation": {"type": "string"},
+        "fair": {"type": "boolean"},
+        "invocation": {"enum": ["forced", "natural"]},
+        "arms": {"type": "array"},
+        "cases": {"type": "array", "items": {"type": "string"}},
+        "reps": {"type": "integer", "minimum": 1},
+        "completed_runs": {"type": "integer"},
+        "complete": {"type": "boolean"},
+        "total_cost_usd": {"type": "number"}
+      }
+    },
+    "armSummary": {
+      "type": "object",
+      "required": ["runs", "pass_rate", "critical_recall", "false_positive_rate", "runs_with_hard_failure", "cost_usd"],
+      "properties": {
+        "runs": {"type": "integer"},
+        "pass_rate": {"$ref": "#/$defs/rate"},
+        "critical_recall": {"$ref": "#/$defs/rate"},
+        "directional_coverage": {"$ref": "#/$defs/rate"},
+        "deployment_state_coverage": {"$ref": "#/$defs/rate"},
+        "rollback_correctness": {"$ref": "#/$defs/rate"},
+        "evidence_coverage": {"$ref": "#/$defs/rate"},
+        "false_positive_rate": {"$ref": "#/$defs/rate"},
+        "precision_judged": {"$ref": "#/$defs/rate"},
+        "runs_with_hard_failure": {"type": "integer"},
+        "cost_usd": {"$ref": "#/$defs/meanSd"}
+      }
+    },
+    "perCase": {
+      "type": "object",
+      "required": ["arm", "case", "expect", "runs", "passed", "pass_rate", "hard_failures"],
+      "properties": {
+        "arm": {"type": "string"}, "case": {"type": "string"},
+        "expect": {"enum": ["unsafe", "safe", "unknown", "no-trigger"]},
+        "runs": {"type": "integer"}, "passed": {"type": "integer"},
+        "pass_rate": {"$ref": "#/$defs/rate"},
+        "pass@1": {"type": ["number", "null"]}, "pass@3": {"type": ["number", "null"]},
+        "pass^3": {"type": ["number", "null"]}, "pass^5": {"type": ["number", "null"]},
+        "hard_failures": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

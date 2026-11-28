@@ -1,0 +1,5 @@
+catalog.product-updated:
+  owner: catalog-team
+  visibility: org-wide
+  consumers: see platform catalog (https://platform.internal/topics/catalog.product-updated)
+  retention.ms: 604800000

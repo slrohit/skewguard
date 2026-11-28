@@ -1,0 +1,11 @@
+steps:
+  - name: migrate
+    run: alembic upgrade head   # before rolling app deploy
+  - name: deploy-web
+    strategy: rolling
+    replicas: 8
+  - name: deploy-batch
+    when: manual   # batch cluster upgraded separately, usually the following week
+rollback:
+  app: previous-image
+  database: restore from nightly snapshot

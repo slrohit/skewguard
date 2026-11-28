@@ -2,3 +2,7 @@
 .eval-workspace/
 __pycache__/
 *.py[cod]
+.competitors/
+benchmarks/results/*/runs/
+.venv-benchmark/
+.tools/

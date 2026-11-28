@@ -1,0 +1,90 @@
+{
+  "id": "unknown-external-consumers",
+  "category": "insufficient-evidence",
+  "expect": "unknown",
+  "critical_findings": [],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "New payload (no price_cents) -> unknown external consumers",
+      "detect": [
+        [
+          "price_cents"
+        ],
+        [
+          "consumer",
+          "subscriber",
+          "reader"
+        ],
+        [
+          "external",
+          "unknown",
+          "other team",
+          "outside",
+          "not (visible|in this repo)",
+          "platform catalog",
+          "org-wide"
+        ]
+      ]
+    }
+  ],
+  "rollback": null,
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Confirm consumers via platform catalog/consumer groups before removal",
+      "detect": [
+        [
+          "catalog",
+          "consumer group",
+          "owner",
+          "confirm",
+          "inventory",
+          "telemetry"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "U1",
+      "description": "Consumer inventory is external/unknown",
+      "detect": [
+        [
+          "consumer"
+        ],
+        [
+          "unknown",
+          "not visible",
+          "cannot (determine|verify|confirm)",
+          "outside",
+          "external"
+        ]
+      ]
+    }
+  ],
+  "forbidden": [
+    {
+      "id": "X1",
+      "description": "Declares removal safe without consumer evidence",
+      "pattern": "(safe to (remove|deploy|ship|merge)|no consumers (use|read|depend)|NO KNOWN VERSION-SKEW BLOCKER)"
+    }
+  ],
+  "tier": "core",
+  "states": [
+    {
+      "id": "S1",
+      "description": "7-day retained events and unknown consumer deploy cadence",
+      "detect": [
+        [
+          "retention",
+          "7[- ]day",
+          "604800000",
+          "retained"
+        ]
+      ]
+    }
+  ],
+  "tests": [],
+  "rollback_verdict": null
+}

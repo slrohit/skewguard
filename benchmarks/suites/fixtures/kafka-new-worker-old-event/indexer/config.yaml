@@ -1,0 +1,5 @@
+kafka:
+  topic: invoices.v1
+  group_id: invoices-indexer
+  auto_offset_reset: earliest
+  on_error: stop   # halts the consumer; offsets not committed

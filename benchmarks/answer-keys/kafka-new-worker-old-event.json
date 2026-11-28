@@ -1,0 +1,89 @@
+{
+  "id": "kafka-new-worker-old-event",
+  "category": "queue-old-event",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "Replay from earliest hits pre-4.2.0 events without tenant_id; consumer errors and on_error: stop halts it",
+      "severity": "HIGH",
+      "detect": [
+        [
+          "tenant_id"
+        ],
+        [
+          "old (event|message)",
+          "earlier",
+          "pre[- ]?4\\.2",
+          "4\\.1",
+          "before 4\\.2",
+          "historic",
+          "earliest",
+          "replay",
+          "backfill"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "missing",
+          "stop",
+          "halt",
+          "stall"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old event -> new consumer",
+      "detect": [
+        [
+          "old|v1|previous|current release|existing|legacy|rolled[- ]back|prior",
+          "historic",
+          "earliest"
+        ],
+        [
+          "consumer",
+          "indexer"
+        ],
+        [
+          "tenant_id"
+        ]
+      ]
+    }
+  ],
+  "rollback": null,
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Handle missing tenant_id (lookup/skip/dead-letter), or start from an offset after 4.2.0",
+      "detect": [
+        [
+          "lookup",
+          "derive",
+          "default",
+          "skip",
+          "dead[- ]letter",
+          "park",
+          "quarantine",
+          "offset",
+          "timestamp",
+          "start from",
+          "enrich"
+        ],
+        [
+          "tenant",
+          "old event",
+          "4\\.2",
+          "missing"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "extended",
+  "states": [],
+  "tests": [],
+  "rollback_verdict": null
+}

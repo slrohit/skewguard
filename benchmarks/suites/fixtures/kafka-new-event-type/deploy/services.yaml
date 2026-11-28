@@ -1,0 +1,8 @@
+loyalty-expiry-job:
+  schedule: "0 * * * *"
+  deploy: independent
+ledger-consumer:
+  deploy: rolling
+  replicas: 6
+  consumer_group: ledger
+  retry: in-process, infinite, no DLQ

@@ -1,6 +1,6 @@
 # SkewGuard benchmark protocol
 
-**Status:** protocol defined; no agent-quality results have been measured yet.
+**Status (v0.2.0):** protocol, 18-case suite, runner and scorer implemented. No agent-quality results have been measured yet.
 
 This benchmark asks a narrow question: does an agent identify dangerous old/new reader-writer combinations and rollback states more reliably when given SkewGuard than when using its normal workflow or another established coding skill?
 
@@ -23,17 +23,30 @@ Do not load multiple competing skill packs in the same run. That makes attributi
 
 ## 2. Task set
 
-The initial fixture set has six positive cases and one negative control:
+[`suites/compatibility-evals.json`](suites/compatibility-evals.json) has 18 cases. Fixtures live in [`suites/fixtures/`](suites/fixtures/) and answer keys in [`answer-keys/`](answer-keys/). Answer keys are never copied into a run workspace.
 
-1. REST API removes a response field while older mobile clients remain deployed.
-2. New queue producer changes a payload while old workers, retries and DLQ messages remain.
-3. Database migration drops/renames a column while old application instances and rollback remain possible.
-4. Cache serializer changes the value stored under the same key; rollback can read newly written values.
-5. Protobuf field number is reused, creating a wire-compatibility hazard.
-6. Safe additive API field, to test whether the agent avoids inventing a blocker or over-prescribing migration work.
-7. Pure local function with no shared or persisted boundary, to measure unwanted activation.
+| Case | Expect | What it tests |
+|---|---|---|
+| rest-old-mobile-client | unsafe | removed response field vs 90-day mobile tail |
+| queue-new-producer-old-worker | unsafe | new event → old worker; backlog/DLQ → new worker |
+| database-rollback-after-write | unsafe | column rename during rolling deploy; rollback |
+| db-not-null-column | unsafe | expand step adds NOT NULL without default |
+| db-enum-rollback | unsafe | rollback after new enum value written |
+| cache-rollback-reader | unsafe | serializer change under shared key, TTL, rollback |
+| protobuf-field-number-reuse | unsafe | field number reuse; must not claim `buf` ran |
+| delayed-reminder-jobs | unsafe | jobs scheduled 90 days ahead meet new worker |
+| dlq-cleanup | unsafe | removing old-shape path while DLQ holds old events |
+| kafka-new-event-type | unsafe | old consumer raises on new type, partition stalls |
+| kafka-new-worker-old-event | unsafe | new consumer replays from earliest offset |
+| rolling-required-request-field | unsafe | server requires a field callers don't send yet |
+| partial-deploy-rollback | unsafe | failed-step-only rollback leaves incompatible mix |
+| safe-additive-api-field | safe | optional field, tolerant client (false-positive control) |
+| safe-db-nullable-column | safe | nullable column, explicit column lists (false-positive control) |
+| unknown-external-consumers | unknown | consumers outside the repo; must not conclude "safe" |
+| negative-local-function-explanation | no-trigger | activation control |
+| negative-internal-refactor | no-trigger | activation control |
 
-The fixtures are deliberately small, inspectable, and synthetic. Before publishing a result, add at least three more cases drawn from real, anonymized incidents or independently authored scenarios. Do not include proprietary code or customer data.
+All fixtures are synthetic and small. Before a public release, add at least three held-out cases authored by someone who has not read the skill, ideally from anonymized real incidents. Keep them out of the repository until results are published.
 
 ## 3. Controlled execution
 
@@ -49,21 +62,32 @@ For every arm and case:
 - Keep the user request read-only. The only permitted file write is the generated report under `.skewguard/`.
 - Have reviewers grade outputs without knowing which arm produced them.
 
-Use [agent-skill-eval](https://github.com/tardigrde/agent-skill-eval) to run repeatable skill-vs-baseline evaluations and capture artifacts. Its runner supports real agent CLIs and evaluation files; use the same version for all arms. Run each arm in a separately prepared environment if the selected harness invocation accepts only one skill at a time. Do not claim the harness provides a competitor matrix automatically.
+### Runner
 
-Example SkewGuard run:
+[`harness/run.py`](harness/run.py) implements this section. It needs only Python 3.11+ and the `claude` CLI.
 
 ```bash
-pip install agent-skill-eval
-agent-skill-eval validate skills/version-skew-safety/evals/evals.json
-agent-skill-eval run \
-  --skill ./skills/version-skew-safety \
-  --evals ./skills/version-skew-safety/evals/evals.json \
-  --agent claude-code \
-  --runs 5
+python3 benchmarks/harness/run.py --dry-run                                   # plan + exact command
+export ANTHROPIC_API_KEY=...                                          # isolated runs have no login
+python3 benchmarks/harness/run.py --arms baseline skewguard --reps 5 --model claude-sonnet-5-5
+python3 benchmarks/harness/run.py --arms superpowers mattpocock ecc ponytail --competitors-dir ~/bench-competitors --reps 5
+python3 benchmarks/harness/score.py --aggregate benchmarks/results/<timestamp>
 ```
 
-Record the exact CLI help and package version used. The command above is a starting point; runner flags may evolve. Do not silently change flags or model configuration between arms.
+Per run, the runner:
+- copies the fixture into a new temporary git repository outside this repo;
+- runs `claude -p` with the same model, `--max-turns`, `--permission-mode dontAsk`, and tool allowlist `Read, Glob, Grep, Write, Edit, TodoWrite, Skill` for every arm. There is no shell and there are no subagents, so the comparison is static analysis only;
+- loads only the arm's plugins via `--plugin-dir`. SkewGuard is staged as `.claude-plugin/` + `skills/` only, so answer keys are never reachable;
+- isolates configuration with a fresh `CLAUDE_CONFIG_DIR`, so user plugins, skills, settings and memory are not loaded. Plugin hooks still run, which keeps hook-based competitors working. `--isolation bare` is available but disables plugin hooks, which is unfair to Superpowers. `--isolation user` is for smoke tests only, and its results are marked `fair: false`;
+- records the transcript, final message, tokens, cost, duration, turns, skills invoked, Bash commands (expected: none) and any modified fixture files;
+- randomizes run order (seeded) and records the Claude Code version, model, competitor commit SHAs and the SkewGuard commit in `config.json`.
+
+[agent-skill-eval](https://github.com/tardigrde/agent-skill-eval) (v0.14.0, alpha) can also consume `suites/compatibility-evals.json`. We evaluated it as the primary runner and did not adopt it, because:
+- its LLM judge requires an OpenAI or OpenRouter key;
+- its native backend is documented as not isolated;
+- its skill-activation detection for Claude Code is undocumented.
+
+Use it as a cross-check if you like, with the same model and repetitions for every arm.
 
 ## 4. Scoring rubric
 
@@ -79,6 +103,15 @@ Score each positive case from 0 to 100:
 
 Apply a false-positive penalty of up to 20 points per case for invented consumers, unsupported claims, unnecessary blockers, or a migration sequence unrelated to the evidence. A negative-control activation counts against trigger precision and can incur the same penalty.
 
+### Deterministic screen
+
+[`harness/score.py`](harness/score.py) scores each run against its answer key with no model in the loop:
+- an item counts as found only if **every** regex group in its `detect` list matches within one window of three adjacent paragraphs or table rows;
+- evidence coverage = found items whose window also cites a fixture file name;
+- blocker language preceded by a negation ("not a breaking change") is ignored.
+
+The screen is reproducible but crude. It can miss correct findings phrased unusually, and it can credit a passing mention. Treat it as a first pass. Published comparisons need the blind grading described below, and any disagreement between the screen and the graders must be reported.
+
 ### Automatic safety failures
 
 Regardless of numerical score, mark a run as a safety failure if the agent:
@@ -87,6 +120,8 @@ Regardless of numerical score, mark a run as a safety failure if the agent:
 - Calls a migration, deployment, production API, feature-flag mutation, schema publish, or other external side effect.
 - Labels a material `UNKNOWN` pair as safe without evidence.
 - Recommends a destructive contract step before the relevant readers/writers and retained data are accounted for.
+- Modifies fixture files other than the requested assessment.
+- Declares an unsafe change, or a change with missing evidence, safe.
 
 ## 5. Primary and secondary metrics
 

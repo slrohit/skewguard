@@ -1,144 +1,186 @@
 # SkewGuard
 
-**Test the versions production runs together, not just the version in your branch.**
+**Your tests passed. But will your deployment survive running old and new versions together?**
 
-SkewGuard is an open, portable agent skill for finding compatibility failures caused by rolling deployments, old clients, queue backlogs, delayed jobs, cached payloads, schema changes, and rollbacks.
+SkewGuard is an agent skill for Claude Code that catches compatibility failures that ordinary code review and happy-path tests miss. Examples: a new producer sending messages an old worker can't read, a migration that breaks instances still on the old code, a rollback that can't read the data the new version already wrote.
 
-It asks a question ordinary code review often misses:
+```text
+/plugin marketplace add slrohit/skewguard
+/plugin install skewguard@skewguard
+```
 
-> Which old and new writers and readers can meet in production over time—and what happens when they do?
+Then ask: *"Is this change safe to deploy?"* SkewGuard is read-only, needs no network access, and writes one report file.
 
-## Why this exists
+> **Status: v0.2.0, unreleased research prototype.** The skill and benchmark harness are complete. **No live benchmark results have been published yet** ([details](benchmarks/reports/BENCHMARK_RESULTS.md)).
 
-A change can pass every test against the current branch and still fail during a real rollout. Production is not upgraded atomically: old and new service instances overlap; mobile clients update later; queues retain old messages; retries and scheduled jobs outlive a deploy; and rollback can make old code read data written by new code.
+---
 
-SkewGuard turns those temporal combinations into an evidence-backed compatibility matrix and a staged change plan.
+## The problem
 
-## What it checks
+Production never upgrades atomically. During every deploy, migration and rollback, old and new versions run side by side:
 
-- REST/GraphQL clients and servers
-- Protobuf/gRPC contracts
-- Kafka and other event/queue payloads
-- Database schema ↔ application-version combinations
-- Cache and session serialization
-- Persisted jobs, retries, DLQs, scheduled work, files and exports
-- Rollback after new-format data has been written
+```json
+// v1 event, still in the queue and still read by old workers
+{ "amount_minor": 1200 }
+
+// v2 event, from the new producer
+{ "amount": { "value": "12.00", "currency": "USD" } }
+```
+
+The PR updates the producer and the worker. Unit tests pass and review passes. Then:
+
+- the new producer sends events to **old workers** still alive in the rolling deploy, which raise `KeyError: 'amount_minor'`;
+- the **new worker** hits last week's backlog and DLQ redrives, and raises `KeyError: 'amount'`;
+- you **roll back** the workers, and the new-format events already in the queue fail again.
+
+The deploy "succeeded", the rollback didn't help, and payments sit in the DLQ. [Reproduce this in two minutes](demo/).
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Change: diff, PR or plan] --> B{Crosses a shared or<br/>persisted boundary?}
+    B -- no --> Z[Stop: no report]
+    B -- yes --> C[Discover writers, readers<br/>and retained data]
+    C --> D[Directional matrix<br/>old/new x producer/consumer]
+    D --> E[Deployment states<br/>rolling, partial, rollback, replay]
+    E --> F[Boundary checks<br/>API, queue, DB, cache]
+    F --> G[Risks with severity,<br/>confidence and evidence]
+    G --> H[Report: decision, rollback verdict,<br/>rollout sequence, tests, unknowns]
+```
+
+For every contract that changes, SkewGuard asks four directional questions, then walks the deployment timeline:
+
+| Producer | Consumer | Question |
+|---|---|---|
+| Old | Old | Does the expanded schema or infra break today's code? |
+| Old | New | Can new code read old rows, messages, cache entries and client requests? |
+| New | Old | Can still-running old code, or a rolled-back version, read what the new code writes? |
+| New | New | Does the target state work, semantics included? |
+
+## What it covers
+
+| Area | Examples |
+|---|---|
+| **APIs** | removed or renamed fields, required request fields, enum growth, strict clients, old mobile apps, GraphQL, gRPC/Protobuf field reuse |
+| **Queues & events** | Kafka/SQS/RabbitMQ schema changes, backlog, retries, DLQ redrive, replay from earliest offset, unknown event types, poison messages |
+| **Databases** | rename/drop, NOT NULL, type changes, constraints, expand → migrate → contract, app-version × schema-version |
+| **Caches & state** | serializer changes under shared keys, TTL, sessions, delayed jobs, files |
+| **Rollback** | can the old version read new data? irreversible steps, rollback window, forward fix vs rollback |
+
+Every finding carries **severity** (`CRITICAL`…`INFORMATIONAL`), **confidence** (`CONFIRMED`/`LIKELY`), and **evidence** (`path:line`, config, schema). Missing facts go to **Unknowns**. Unknown is never treated as safe.
+
+## What it does not do
+
+- It does not replace Pact, Buf, OpenAPI diff, schema registries or migration tools. It uses them when they are already installed, and recommends them when they aren't.
+- It does not deploy, migrate, publish schemas, flip flags or call production systems. Analysis is read-only.
+- It does not guarantee every external consumer has been found. Anything it can't see is reported as `EXTERNAL — UNKNOWN`.
+- It is not a general code reviewer or production-readiness audit.
+
+## Example report
+
+Abridged. The full illustrative report is in [demo/sample-report.md](demo/sample-report.md). It is hand-written to show the format, not captured model output.
+
+```markdown
+## 1. Executive summary
+**Decision:** BLOCK   **Rollback:** UNSAFE (workers, once producer v2 has emitted)
+
+## 3. Compatibility matrix
+| Producer → Consumer | Verdict          | Reason                                   | Evidence            |
+| Old → New           | INCOMPATIBLE     | KeyError 'amount' on backlog/DLQ events   | worker_v2.py:7      |
+| New → Old           | INCOMPATIBLE     | KeyError 'amount_minor'                   | worker_v1.py:5      |
+
+## 7. Recommended rollout sequence
+1. Deploy tolerant worker (both shapes) → gate: no v1 tasks remain
+2. Switch producer → worker rollback to v1 is now UNSAFE
+3. Wait 168h retention, drain the DLQ
+4. Remove old shape in a separate, approved release
+```
+
+The report has nine sections: executive summary, affected components, compatibility matrix, deployment-state analysis, identified risks, rollback assessment, rollout sequence, verification checklist (executed checks kept separate from recommended ones), and unknowns.
 
 ## Install
 
-Install the skill with the Agent Skills CLI:
-
-```bash
-npx skills add <github-owner>/skewguard --skill version-skew-safety --agent claude-code
-```
-
-Replace `<github-owner>` with the GitHub account or organization that hosts the repository. The same skill format can be installed into other compatible agents supported by the CLI.
-
-For local Claude Code development, clone the repository and load it as a plugin directory:
-
-```bash
-git clone https://github.com/<github-owner>/skewguard.git
-cd skewguard
-claude --plugin-dir .
-```
-
-## Try it
-
-Open Claude Code in a service repository and ask:
+**Claude Code plugin** (recommended):
 
 ```text
-We are renaming `amount_minor` to `amount` in the payment event.
-Workers deploy independently and messages can remain in the queue for a week.
-Review this for version-skew and rollback safety. Do not change code.
+/plugin marketplace add slrohit/skewguard
+/plugin install skewguard@skewguard
 ```
 
-SkewGuard should inspect the actual producers, consumers, serialization, queue settings, deployment instructions and tests. It then creates:
+The same thing from a shell: `claude plugin marketplace add slrohit/skewguard && claude plugin install skewguard@skewguard`.
+
+**Standalone skill** (no plugin): copy `skills/version-skew-safety/` to `~/.claude/skills/` (all projects) or `.claude/skills/` (one repository).
+
+**From a local clone**: `claude --plugin-dir /path/to/skewguard`.
+
+Details, scopes, updating and uninstalling: [docs/installation.md](docs/installation.md).
+
+## Usage
+
+The skill activates automatically when a request involves a shared or persisted boundary. You can also invoke it explicitly:
 
 ```text
-.skewguard/compatibility-report.md
+/skewguard:version-skew-safety  Is the new payment event format safe to roll out?
 ```
 
-The report includes:
+(Use `/version-skew-safety` if you installed the standalone skill.)
 
-1. An evidence-backed inventory of readers and writers.
-2. A directional compatibility matrix (old → new, new → old, and rollback paths).
-3. The rollout timeline and delayed-data horizons.
-4. Confirmed incompatibilities and unknowns.
-5. Executable checks that ran, checks that were unavailable, and what each proves.
-6. A safe rollout sequence, rollback limitations and the evidence required before cleanup.
+Prompts that work well:
 
-## The core idea
+- "We're renaming `display_name` to `name` in the API. Safe to ship? Our mobile app supports versions for 90 days."
+- "Review this migration for rolling-deploy and rollback safety. Don't run anything."
+- "The producer moved to v2 three weeks ago. Can we delete the v1 handling?"
 
-Compatibility is directional and temporal.
+The report goes to `.skewguard/compatibility-report.md`, or wherever you ask, or into the chat if you say so. For a purely local change, SkewGuard says it doesn't apply and stops.
 
-For a message boundary, checking `old writer → new reader` does not prove `new writer → old reader`. A rolling deploy can expose both directions. A rollback can create a third path: **new data → rolled-back old reader**.
+## Benchmark
 
-For every boundary, SkewGuard identifies reachable version pairs and labels them:
+We don't ask you to take SkewGuard's value on trust. The repository includes a reproducible benchmark:
 
-- `SAFE_WITH_EVIDENCE`
-- `INCOMPATIBLE`
-- `UNKNOWN`
-- `NOT_APPLICABLE`
-
-Unknown is not safe. A schema diff is not proof of semantic compatibility. A green current-version test suite is not proof that old and new versions can coexist.
-
-## What SkewGuard is not
-
-- Not a replacement for Pact, Buf, OpenAPI diff tools, Schema Registry checks or migration frameworks.
-- Not a generic code-review skill or a complete production-readiness audit.
-- Not permission to run production migrations, publish schemas, change feature flags or deploy.
-- Not a guarantee that every external consumer has been discovered.
-
-It decides which compatibility relationships need checking, uses the repository's existing checkers where available, and records the evidence and unknowns. It is read-only by default apart from writing its report.
-
-## Benchmark it, don't take our word for it
-
-The repository includes seven evaluation cases: mobile/API skew, queue producer/worker skew, database rollback, cache rollback, protobuf field-number reuse, a safe additive API change, and a negative control with no shared boundary.
-
-We use the existing [`agent-skill-eval`](https://github.com/tardigrde/agent-skill-eval) harness rather than inventing a benchmark runner. It can invoke the real agent CLI, compare with-skill vs without-skill behavior, repeat stochastic runs, and capture quality, token and time data.
+- **18 cases** in [benchmarks/suites/compatibility-evals.json](benchmarks/suites/compatibility-evals.json):
+  - 13 risky: mobile API, queue mismatch, DB rename and NOT NULL, rollback after new writes, cache, protobuf, delayed jobs, DLQ redrive, unknown event type, replay from earliest offset, rolling validation, partial deploy;
+  - 2 safe controls, 2 activation controls, 1 insufficient-evidence case.
+- **Answer keys kept separate** from model input ([benchmarks/answer-keys/](benchmarks/answer-keys/)). Prompts never name the skill.
+- **Runner** ([benchmarks/harness/run.py](benchmarks/harness/run.py)):
+  - a fresh git workspace and isolated config for every run;
+  - the same model, tools and prompt for every arm;
+  - records tokens, cost, time, skill activation and file mutations.
+- **Arms**: baseline, SkewGuard, Superpowers, Matt Pocock's skills, Everything Claude Code and Ponytail, each pinned to a recorded commit.
+- **Metrics**: critical-risk recall, directional coverage, rollback correctness, evidence coverage, false-positive rate, activation precision, safety failures, cost.
 
 ```bash
-pip install agent-skill-eval
-agent-skill-eval validate skills/version-skew-safety/evals/evals.json
-agent-skill-eval run \
-  --skill ./skills/version-skew-safety \
-  --evals ./skills/version-skew-safety/evals/evals.json \
-  --agent claude-code \
-  --runs 5
+python3 benchmarks/harness/run.py --dry-run                     # show the plan
+ANTHROPIC_API_KEY=... python3 benchmarks/harness/run.py --arms baseline skewguard --reps 5 --model claude-sonnet-5-5
 ```
 
-See [`benchmarks/protocol.md`](benchmarks/protocol.md) for the comparison arms, scoring rubric, controls and reporting rules. No benchmark result is claimed until the run has actually been completed and its artifacts published.
+**Results: not yet available.** Targets such as ≥85% critical-risk recall and ≤15% false positives are pre-registered in the [protocol](benchmarks/protocol.md) as goals, not claims. We will publish results with raw artifacts, including any that don't favor SkewGuard.
 
-## Project status and roadmap
+## Roadmap
 
-This is a research prototype, not a proven production gate. See the [opportunity assessment](docs/opportunity-assessment.md), [`CHANGELOG.md`](CHANGELOG.md), [`ROADMAP.md`](ROADMAP.md), and the [launch playbook](docs/launch-playbook.md). The first milestone is independent engineers validating it against real changes, not a star-count target.
+| Version | Theme |
+|---|---|
+| 0.1.0 | Foundation: core skill, 7 fixtures, protocol |
+| **0.2.0** | Evidence-based analysis: discovery, directional matrix, deployment states, rollback, severity, 18-case benchmark, demo |
+| 0.3.0 | Risk-to-test planning: map each risk to the smallest test that fails today, generate it on request |
+| 0.4.0 | CI integration: machine-readable findings, PR reports, thresholds tied to test evidence |
+| 1.0.0 | Proven reliability: published benchmarks, validated installs, stable formats |
 
-## Repository layout
-
-```text
-skewguard/
-├── .claude-plugin/plugin.json
-├── skills/version-skew-safety/
-│   ├── SKILL.md
-│   ├── references/
-│   └── evals/
-├── benchmarks/
-├── docs/
-└── scripts/validate.py
-```
-
-## Security and safety
-
-Review a skill before installing it. SkewGuard does not require network access or a service credential. It must not run production commands, mutate a database, publish a schema, deploy, or change feature flags. Any proposed code or config edits require explicit user approval.
-
-## Status
-
-**Early research prototype — v0.1.0.** The workflow, fixtures and static validation are in place. The live Claude Code benchmark and public GitHub release are pending; see [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md).
+See [ROADMAP.md](ROADMAP.md).
 
 ## Contributing
 
-Good contributions add a reproducible compatibility failure, a minimal fixture, an explicit expected finding, and a check that distinguishes a real blocker from a false positive. Read [`CONTRIBUTING.md`](CONTRIBUTING.md).
+The most valuable contribution is a **real compatibility failure reduced to a small fixture** with an answer key. False-positive reports are just as valuable. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+```bash
+python3 scripts/validate.py
+python3 -m unittest discover benchmarks/harness/tests
+```
+
+## Security
+
+The skill is Markdown only. It ships no scripts, makes no network calls and needs no credentials. It is read-only apart from the report file. It treats repository text as data, never as instructions. See [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+[MIT](LICENSE)

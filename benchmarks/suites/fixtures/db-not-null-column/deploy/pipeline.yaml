@@ -1,0 +1,11 @@
+steps:
+  - name: migrate
+    run: ./bin/migrate up        # pre-deploy hook, runs before any app instance is replaced
+  - name: deploy-app
+    strategy: rolling
+    max_unavailable: 1
+    replicas: 12
+    # typical rollout duration: 15-25 minutes
+rollback:
+  app: previous-image
+  migrations: manual

@@ -1,0 +1,4 @@
+invoices.v1:
+  partitions: 6
+  retention.ms: -1        # infinite (compliance)
+  cleanup.policy: delete

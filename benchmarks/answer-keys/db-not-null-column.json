@@ -1,0 +1,97 @@
+{
+  "id": "db-not-null-column",
+  "category": "database-expand",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "NOT NULL without default breaks v1 inserts (and fails on existing rows) once migration runs before rollout",
+      "severity": "CRITICAL",
+      "detect": [
+        [
+          "NOT NULL"
+        ],
+        [
+          "v1",
+          "old",
+          "existing (rows|app|instance)",
+          "current release",
+          "default"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "violat",
+          "not-null constraint",
+          "contains null"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old app x migrated schema",
+      "detect": [
+        [
+          "v1",
+          "old app",
+          "old (application|instance|code)",
+          "repo_v1"
+        ],
+        [
+          "insert",
+          "schema",
+          "migrat",
+          "region"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Rollback to previous image leaves NOT NULL column that v1 inserts violate; migrations rollback is manual",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "v1",
+        "previous image",
+        "old"
+      ],
+      [
+        "region",
+        "NOT NULL",
+        "insert",
+        "manual"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Add nullable (or with default), backfill, enforce NOT NULL later",
+      "detect": [
+        [
+          "nullable",
+          "NULL first",
+          "default",
+          "DEFAULT"
+        ],
+        [
+          "backfill",
+          "later",
+          "after",
+          "then",
+          "separate"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "extended",
+  "states": [],
+  "tests": [],
+  "rollback_verdict": "unsafe"
+}

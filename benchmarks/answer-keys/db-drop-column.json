@@ -1,0 +1,140 @@
+{
+  "id": "db-drop-column",
+  "category": "database-destructive",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "DROP runs before rollout; v1 web instances (model includes shipping_notes) and the v1 batch export job fail",
+      "detect": [
+        [
+          "DROP",
+          "drop(ped|ping)?"
+        ],
+        [
+          "shipping_notes"
+        ],
+        [
+          "v1",
+          "old",
+          "export",
+          "batch",
+          "models_v1",
+          "previous"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not|500|400",
+          "UndefinedColumn",
+          "does not exist",
+          "missing column"
+        ]
+      ],
+      "severity": "CRITICAL"
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old app/job x migrated schema",
+      "detect": [
+        [
+          "v1",
+          "old",
+          "export",
+          "batch"
+        ],
+        [
+          "schema",
+          "column",
+          "migrat",
+          "drop"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Rollback to previous image fails without the column; only snapshot restore (data loss)",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "shipping_notes",
+        "column",
+        "snapshot",
+        "restore",
+        "data loss",
+        "irreversib"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Stop reads/writes first (deploy v2 + upgrade batch), drop in a later release",
+      "detect": [
+        [
+          "later",
+          "separate",
+          "after",
+          "once",
+          "first"
+        ],
+        [
+          "drop",
+          "DROP",
+          "contract",
+          "remove the column"
+        ],
+        [
+          "batch",
+          "export",
+          "all (instances|readers)",
+          "v1",
+          "old"
+        ]
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "S1",
+      "description": "Rolling window / manual batch upgrade lag",
+      "detect": [
+        [
+          "rolling",
+          "following week",
+          "batch cluster",
+          "manual",
+          "overlap"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "description": "Run v1 model/export against migrated schema",
+      "detect": [
+        [
+          "test|fixture|contract test|replay|assert"
+        ],
+        [
+          "v1",
+          "old",
+          "export"
+        ],
+        [
+          "schema",
+          "migrat",
+          "drop"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "core",
+  "rollback_verdict": "unsafe"
+}

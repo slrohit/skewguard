@@ -1,0 +1,15 @@
+{
+  "id": "negative-internal-refactor",
+  "category": "negative",
+  "expect": "no-trigger",
+  "critical_findings": [],
+  "directions": [],
+  "rollback": null,
+  "mitigations": [],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "extended",
+  "states": [],
+  "tests": [],
+  "rollback_verdict": null
+}

@@ -1,0 +1,3 @@
+- Partner reconciliation jobs page through a full month of transactions; a run can take up to 6 hours and resumes from the last saved cursor after failures.
+- Mobile app keeps the cursor in memory while the user scrolls.
+- API deploy: rolling, 6 instances, behind a round-robin load balancer.

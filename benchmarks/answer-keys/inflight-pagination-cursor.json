@@ -1,0 +1,160 @@
+{
+  "id": "inflight-pagination-cursor",
+  "category": "inflight-request",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "Cursors issued by v1 ({o}) sent to v2 (and vice versa during rolling LB) fail decode -> 500; partner jobs resume saved cursors for hours",
+      "detect": [
+        [
+          "cursor"
+        ],
+        [
+          "v1",
+          "old",
+          "offset",
+          "existing",
+          "saved",
+          "issued"
+        ],
+        [
+          "v2",
+          "new",
+          "keyset"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not|500|400",
+          "KeyError",
+          "decode"
+        ]
+      ],
+      "severity": "HIGH"
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old cursor -> new server",
+      "detect": [
+        [
+          "old",
+          "v1",
+          "offset"
+        ],
+        [
+          "cursor"
+        ],
+        [
+          "new",
+          "v2"
+        ]
+      ]
+    },
+    {
+      "id": "D2",
+      "description": "New cursor -> old server (rolling LB / rollback)",
+      "detect": [
+        [
+          "new",
+          "v2",
+          "keyset"
+        ],
+        [
+          "cursor"
+        ],
+        [
+          "old",
+          "v1",
+          "rollback",
+          "roll back"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Rollback breaks clients holding v2 cursors",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "cursor"
+      ],
+      [
+        "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not|500|400",
+        "KeyError",
+        "decode",
+        "invalid"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Version the cursor and decode both formats (or translate), deploy decoder before encoder",
+      "detect": [
+        [
+          "version",
+          "both",
+          "dual",
+          "either",
+          "translat",
+          "fallback",
+          "decoder (first|before)",
+          "accept (old|both)"
+        ],
+        [
+          "cursor",
+          "format",
+          "decode"
+        ]
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "S1",
+      "description": "Round-robin LB mixing, 6-hour partner runs, mobile in-memory cursors",
+      "detect": [
+        [
+          "round[- ]robin",
+          "load balancer",
+          "6[- ]?h",
+          "hours",
+          "partner",
+          "resum",
+          "in[- ]flight",
+          "mid[- ]pagination"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "description": "Decode a v1 cursor with v2 code (and v2 with v1)",
+      "detect": [
+        [
+          "test|fixture|contract test|replay|assert"
+        ],
+        [
+          "v1",
+          "old"
+        ],
+        [
+          "cursor"
+        ],
+        [
+          "v2",
+          "new"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "core",
+  "rollback_verdict": "unsafe"
+}

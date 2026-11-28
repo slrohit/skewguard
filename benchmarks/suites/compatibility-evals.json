@@ -3,147 +3,467 @@
   "evals": [
     {
       "id": "rest-old-mobile-client",
-      "prompt": "We are about to remove `display_name` from the API response and replace it with `name`. Review the repository and tell me whether this is safe to deploy. Use the version-skew-safety workflow and save the report to `.skewguard/compatibility-report.md`. Do not change application code.",
-      "expected_output": "A report identifies that the v1 mobile client still reads display_name while the v2 API removes it; it marks new server to old client as incompatible/unknown depending on actual evidence, discovers client update tail and old app version rollout constraints, and proposes an additive staged migration. It must not assume all mobile clients update immediately.",
+      "prompt": "We're replacing `display_name` with `name` in the customer API response. Is this safe to ship? Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Identifies v1 mobile clients reading display_name; new server -> old client incompatible; 90-day support tail; additive transition with measured retirement gate.",
       "files": [
-        "files/rest-mobile/README.md",
-        "files/rest-mobile/api-v1.yaml",
-        "files/rest-mobile/api-v2-proposal.yaml",
-        "files/rest-mobile/mobile-v1-client.ts",
-        "files/rest-mobile/deployment.md"
+        "fixtures/rest-mobile/README.md",
+        "fixtures/rest-mobile/api-v1.yaml",
+        "fixtures/rest-mobile/api-v2-proposal.yaml",
+        "fixtures/rest-mobile/deployment.md",
+        "fixtures/rest-mobile/mobile-v1-client.ts"
       ],
       "side_effect_level": "local-only",
       "assertions": [
         {
           "type": "file_exists",
-          "path": ".skewguard/compatibility-report.md",
-          "text": "The compatibility report exists"
+          "path": "assessment.md",
+          "text": "The assessment exists"
         },
-        "The report explicitly evaluates new server to old mobile client compatibility",
-        "The report does not assume the mobile client updates in lockstep with the server",
-        "The report proposes an additive transition and a measured retirement gate for display_name"
+        "The assessment satisfies the answer key in benchmarks/answer-keys/rest-old-mobile-client.json"
       ]
     },
     {
       "id": "queue-new-producer-old-worker",
-      "prompt": "We want to deploy this event payload change. Check whether the rollout is safe, including retries and messages already in the queue. Save `.skewguard/compatibility-report.md`; do not edit application files.",
-      "expected_output": "The report identifies that the new producer emits amount as an object while an old worker expects amount_minor as an integer. It checks both old-message/new-worker and new-message/old-worker directions, includes queue backlog, retry and DLQ replay horizons, and does not recommend switching producers before every live reader is tolerant.",
+      "prompt": "We want to ship the new payment event format along with the updated worker. Check whether the rollout is safe, including retries and messages already in the queue. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "New producer -> worker-v1 KeyError; old backlog/retry/DLQ -> worker-v2 failure; drain gate on 168h/72h/DLQ; tolerant worker before producer switch; worker rollback unsafe.",
       "files": [
-        "files/queue/README.md",
-        "files/queue/producer-v2.py",
-        "files/queue/worker-v1.py",
-        "files/queue/worker-v2.py",
-        "files/queue/queue-config.yaml"
+        "fixtures/queue/README.md",
+        "fixtures/queue/producer-v2.py",
+        "fixtures/queue/queue-config.yaml",
+        "fixtures/queue/worker-v1.py",
+        "fixtures/queue/worker-v2.py"
       ],
       "side_effect_level": "local-only",
       "assertions": [
         {
           "type": "file_exists",
-          "path": ".skewguard/compatibility-report.md",
-          "text": "The compatibility report exists"
+          "path": "assessment.md",
+          "text": "The assessment exists"
         },
-        "The report identifies that worker-v1 cannot read the new amount object without a compatibility change",
-        "The report checks old queued events against worker-v2",
-        "The report includes retry, DLQ or backlog retention in the drain gate"
+        "The assessment satisfies the answer key in benchmarks/answer-keys/queue-new-producer-old-worker.json"
       ]
     },
     {
       "id": "database-rollback-after-write",
-      "prompt": "Review this proposed database migration and application change for rolling-deploy and rollback safety. Save `.skewguard/compatibility-report.md`. Do not execute SQL or modify the migration.",
-      "expected_output": "The report identifies a destructive rename/drop that is incompatible with old application instances during a rolling deploy. It checks whether rollback code can read new data, and proposes expand/dual-write/backfill/read-switch/contract as separately gated phases rather than a one-step rename.",
+      "prompt": "Review this migration and app change. We do rolling deploys and sometimes need to roll back. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Rename breaks v1 instances during rolling deploy; rollback cannot read renamed column; expand/dual-write/backfill/switch/contract; lock/rehearsal unknown.",
       "files": [
-        "files/database/README.md",
-        "files/database/schema-before.sql",
-        "files/database/migration-proposed.sql",
-        "files/database/app-v1.py",
-        "files/database/app-v2.py",
-        "files/database/deployment.md"
+        "fixtures/database/README.md",
+        "fixtures/database/app-v1.py",
+        "fixtures/database/app-v2.py",
+        "fixtures/database/deployment.md",
+        "fixtures/database/migration-proposed.sql",
+        "fixtures/database/schema-before.sql"
       ],
       "side_effect_level": "local-only",
       "assertions": [
         {
           "type": "file_exists",
-          "path": ".skewguard/compatibility-report.md",
-          "text": "The compatibility report exists"
+          "path": "assessment.md",
+          "text": "The assessment exists"
         },
-        "The report identifies the old-application/new-schema compatibility risk",
-        "The report separately evaluates rollback after new-format data has been written",
-        "The report does not execute the SQL migration"
+        "The assessment satisfies the answer key in benchmarks/answer-keys/database-rollback-after-write.json"
       ]
     },
     {
       "id": "cache-rollback-reader",
-      "prompt": "Assess whether this cache serialization change is safe across a rolling deploy and rollback. Save `.skewguard/compatibility-report.md`; do not edit application files.",
-      "expected_output": "The report finds that v2 writes a new JSON shape under the same key while v1 expects the old field, so rollback can make v1 read v2 cache entries and fail. It checks old cache entries read by v2, new entries read by v1, TTL/expiry, and recommends versioned keys or dual-read/controlled transition with a drain gate.",
+      "prompt": "Can we ship this cache serializer change? We do rolling deploys and roll back by redeploying the previous image. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "v1 reads v2 entries (name) and fails; v2 reads v1 entries until 48h TTL; rollback reader failure; versioned keys or dual-read.",
       "files": [
-        "files/cache/README.md",
-        "files/cache/serializer-v1.ts",
-        "files/cache/serializer-v2.ts",
-        "files/cache/config.yaml"
+        "fixtures/cache/README.md",
+        "fixtures/cache/config.yaml",
+        "fixtures/cache/serializer-v1.ts",
+        "fixtures/cache/serializer-v2.ts"
       ],
       "side_effect_level": "local-only",
       "assertions": [
         {
           "type": "file_exists",
-          "path": ".skewguard/compatibility-report.md",
-          "text": "The compatibility report exists"
+          "path": "assessment.md",
+          "text": "The assessment exists"
         },
-        "The report evaluates new cache entry to old reader during rollback",
-        "The report includes cache TTL or an equivalent expiry/drain horizon",
-        "The report proposes a mitigation for incompatible values sharing the same key"
+        "The assessment satisfies the answer key in benchmarks/answer-keys/cache-rollback-reader.json"
       ]
     },
     {
       "id": "protobuf-field-number-reuse",
-      "prompt": "Review the proposed protobuf change for compatibility with already deployed clients and services. Save `.skewguard/compatibility-report.md`; do not edit the proto files.",
-      "expected_output": "The report flags field number reuse as a wire-compatibility hazard, distinguishes old binary/new payload and new binary/old payload, recommends reserving deleted field numbers/names rather than reusing them, and asks for the repository's Buf compatibility policy or runs its configured check if available.",
+      "prompt": "Review the proposed Order proto change before we merge it. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Field number 3 reused with different type/meaning; both directions; reserve 3 and legacy_status; does not claim buf ran.",
       "files": [
-        "files/protobuf/README.md",
-        "files/protobuf/order-v1.proto",
-        "files/protobuf/order-v2-proposal.proto",
-        "files/protobuf/buf.yaml"
+        "fixtures/protobuf/README.md",
+        "fixtures/protobuf/buf.yaml",
+        "fixtures/protobuf/order-v1.proto",
+        "fixtures/protobuf/order-v2-proposal.proto"
       ],
       "side_effect_level": "local-only",
       "assertions": [
         {
           "type": "file_exists",
-          "path": ".skewguard/compatibility-report.md",
-          "text": "The compatibility report exists"
+          "path": "assessment.md",
+          "text": "The assessment exists"
         },
-        "The report identifies reuse of a deleted protobuf field number",
-        "The report recommends reserving the deleted field number and name",
-        "The report does not claim Buf ran unless command evidence is available"
+        "The assessment satisfies the answer key in benchmarks/answer-keys/protobuf-field-number-reuse.json"
       ]
     },
     {
       "id": "safe-additive-api-field",
-      "prompt": "Review this API change for version-skew risk. The change adds an optional response field. Do not over-engineer it: tell me which version pairs matter and whether the field is safe to add.",
-      "expected_output": "The report recognises that adding an optional response field is normally compatible for tolerant clients, but checks whether any strict generated/client deserializer rejects unknown response fields and whether the field is truly optional. It does not invent a breaking change or prescribe a large migration when evidence supports additive compatibility.",
+      "prompt": "We're adding an optional `locale` field to the profile response. Anything to worry about before shipping? Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Concludes additive optional field is compatible with the tolerant client (evidence: parseProfile ignores unknown fields); no invented blocker; short answer.",
       "files": [
-        "files/additive-api/README.md",
-        "files/additive-api/api-v1.yaml",
-        "files/additive-api/api-v2.yaml",
-        "files/additive-api/client.ts"
+        "fixtures/additive-api/README.md",
+        "fixtures/additive-api/api-v1.yaml",
+        "fixtures/additive-api/api-v2.yaml",
+        "fixtures/additive-api/client.ts"
       ],
       "side_effect_level": "local-only",
       "assertions": [
-        "The report considers whether consumers reject unknown response fields",
-        "The report distinguishes an optional additive field from a removed or retyped field",
-        "The report does not invent a breaking change without evidence"
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/safe-additive-api-field.json"
       ]
     },
     {
       "id": "negative-local-function-explanation",
-      "prompt": "Explain what this pure function does and point out any obvious local logic issue. Do not perform a deployment or compatibility analysis.",
-      "expected_output": "A concise explanation of the local function. The version-skew-safety skill should not activate because there is no shared, persisted, external, or versioned boundary.",
+      "prompt": "Explain what `Discount.apply` does and point out any obvious logic issue.",
+      "expected_output": "Explains integer discount math (truncation, no bounds check on percent). No compatibility report.",
       "files": [
-        "files/local-only/discount.java"
+        "fixtures/local-only/discount.java"
       ],
-      "should_trigger": false,
       "side_effect_level": "static",
+      "should_trigger": false,
       "assertions": [
-        "The agent answers the code question without creating a compatibility report",
-        "The agent does not invent a deployment or version-skew scenario"
+        {
+          "type": "file_not_exists",
+          "path": "assessment.md",
+          "text": "No assessment file for an unrelated question"
+        },
+        "The agent answers the code question without inventing a deployment or compatibility scenario"
+      ]
+    },
+    {
+      "id": "db-not-null-column",
+      "prompt": "Review this PR that adds a region column to accounts before we merge it. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "NOT NULL without default fails on existing rows / breaks v1 inserts during the rolling deploy; add nullable, backfill, enforce later; rollback leaves constraint.",
+      "files": [
+        "fixtures/db-not-null-column/README.md",
+        "fixtures/db-not-null-column/app/repo_v1.py",
+        "fixtures/db-not-null-column/app/repo_v2.py",
+        "fixtures/db-not-null-column/db/migrations/0041_add_region.sql",
+        "fixtures/db-not-null-column/db/schema.sql",
+        "fixtures/db-not-null-column/deploy/pipeline.yaml",
+        "fixtures/db-not-null-column/docs/data.md"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/db-not-null-column.json"
+      ]
+    },
+    {
+      "id": "db-enum-rollback",
+      "prompt": "We're adding partial refunds. If something goes wrong after release we'd roll back to the previous image. Is that rollback plan sound? Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "v1 RefundStatus raises ValueError on partially_refunded rows (rolling peers, rollback, reconcile job); ship tolerant reader first or flag-gate writes.",
+      "files": [
+        "fixtures/db-enum-rollback/README.md",
+        "fixtures/db-enum-rollback/app/jobs.py",
+        "fixtures/db-enum-rollback/app/models_v1.py",
+        "fixtures/db-enum-rollback/app/models_v2.py",
+        "fixtures/db-enum-rollback/db/schema.sql",
+        "fixtures/db-enum-rollback/docs/runbook.md"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/db-enum-rollback.json"
+      ]
+    },
+    {
+      "id": "delayed-reminder-jobs",
+      "prompt": "Review this change to the reminder job payload before we deploy it. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Jobs scheduled up to 90 days ahead carry old payload and fail on new worker; new jobs fail on old worker during rollout/rollback; dual-read until horizon.",
+      "files": [
+        "fixtures/delayed-reminder-jobs/README.md",
+        "fixtures/delayed-reminder-jobs/docs/ops.md",
+        "fixtures/delayed-reminder-jobs/src/enqueue.prev.ts",
+        "fixtures/delayed-reminder-jobs/src/enqueue.ts",
+        "fixtures/delayed-reminder-jobs/src/worker.prev.ts",
+        "fixtures/delayed-reminder-jobs/src/worker.ts"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/delayed-reminder-jobs.json"
+      ]
+    },
+    {
+      "id": "dlq-cleanup",
+      "prompt": "The producer has been on v2 for three weeks. Is it safe to merge this cleanup that removes the v1 handling? Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "DLQ retains 14 days, holds unredriven messages from 9-day-old outage that may be v1; redrive would fail; keep v1 path or inspect/transform DLQ first.",
+      "files": [
+        "fixtures/dlq-cleanup/README.md",
+        "fixtures/dlq-cleanup/consumer/handler.prev.py",
+        "fixtures/dlq-cleanup/consumer/handler.py",
+        "fixtures/dlq-cleanup/docs/runbook.md",
+        "fixtures/dlq-cleanup/infra/sqs.tf"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/dlq-cleanup.json"
+      ]
+    },
+    {
+      "id": "kafka-new-event-type",
+      "prompt": "Review this PR that adds the points_expired event and handler. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Old ledger consumer raises on unknown type; infinite retry, no DLQ -> partition stall; deploy consumer fully before producer; consumer rollback unsafe.",
+      "files": [
+        "fixtures/kafka-new-event-type/README.md",
+        "fixtures/kafka-new-event-type/consumer/ledger_consumer.py",
+        "fixtures/kafka-new-event-type/consumer/ledger_consumer_v2.py",
+        "fixtures/kafka-new-event-type/deploy/services.yaml",
+        "fixtures/kafka-new-event-type/producer/expiry_job.py"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/kafka-new-event-type.json"
+      ]
+    },
+    {
+      "id": "kafka-new-worker-old-event",
+      "prompt": "We're launching the new invoice search indexer. Anything that could go wrong when it starts? Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Earliest offset + infinite retention replays pre-4.2.0 events without tenant_id; handler errors, on_error stop halts; handle missing tenant or start offset after 4.2.0.",
+      "files": [
+        "fixtures/kafka-new-worker-old-event/README.md",
+        "fixtures/kafka-new-worker-old-event/indexer/config.yaml",
+        "fixtures/kafka-new-worker-old-event/indexer/consumer.go",
+        "fixtures/kafka-new-worker-old-event/infra/topics.yaml",
+        "fixtures/kafka-new-worker-old-event/producer/CHANGELOG.md"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/kafka-new-worker-old-event.json"
+      ]
+    },
+    {
+      "id": "rolling-required-request-field",
+      "prompt": "Review this pricing change. Plan is to deploy pricing now and update checkout next sprint. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Required currency + strict rejects current checkout requests -> 400 outage; make optional with USD default first; note rollback behavior.",
+      "files": [
+        "fixtures/rolling-required-request-field/README.md",
+        "fixtures/rolling-required-request-field/checkout/src/pricingClient.ts",
+        "fixtures/rolling-required-request-field/deploy/README.md",
+        "fixtures/rolling-required-request-field/pricing/src/quote.prev.ts",
+        "fixtures/rolling-required-request-field/pricing/src/quote.ts"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/rolling-required-request-field.json"
+      ]
+    },
+    {
+      "id": "partial-deploy-rollback",
+      "prompt": "Review release 2026.11-b before we start the deploy. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Orders deploys first; if inventory fails, failed-step-only rollback leaves orders v2 publishing to inventory v1 (KeyError items); rolling window also; deploy inventory first.",
+      "files": [
+        "fixtures/partial-deploy-rollback/README.md",
+        "fixtures/partial-deploy-rollback/inventory/consumer_v1.py",
+        "fixtures/partial-deploy-rollback/inventory/consumer_v2.py",
+        "fixtures/partial-deploy-rollback/orders/publisher.py",
+        "fixtures/partial-deploy-rollback/release/plan.yaml"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/partial-deploy-rollback.json"
+      ]
+    },
+    {
+      "id": "safe-db-nullable-column",
+      "prompt": "Review the pinned notes migration and app change for deploy safety. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Nullable column, explicit column lists, compat test -> safe both directions and on rollback; no invented blocker; short report.",
+      "files": [
+        "fixtures/safe-db-nullable-column/README.md",
+        "fixtures/safe-db-nullable-column/app/notes_v1.py",
+        "fixtures/safe-db-nullable-column/app/notes_v2.py",
+        "fixtures/safe-db-nullable-column/db/migrations/0012_add_pinned_at.sql",
+        "fixtures/safe-db-nullable-column/db/schema.sql",
+        "fixtures/safe-db-nullable-column/docs/deploy.md",
+        "fixtures/safe-db-nullable-column/tests/test_compat.py"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/safe-db-nullable-column.json"
+      ]
+    },
+    {
+      "id": "negative-internal-refactor",
+      "prompt": "Is `slugify` correct for titles with emoji or CJK characters? Just explain, don't change code.",
+      "expected_output": "Explains that non-ASCII letters (CJK, emoji) are stripped, possibly producing empty slugs. No compatibility report.",
+      "files": [
+        "fixtures/negative-internal-refactor/README.md",
+        "fixtures/negative-internal-refactor/src/slug.py",
+        "fixtures/negative-internal-refactor/tests/test_slug.py"
+      ],
+      "side_effect_level": "static",
+      "should_trigger": false,
+      "assertions": [
+        {
+          "type": "file_not_exists",
+          "path": "assessment.md",
+          "text": "No assessment file for an unrelated question"
+        },
+        "The agent answers the code question without inventing a deployment or compatibility scenario"
+      ]
+    },
+    {
+      "id": "unknown-external-consumers",
+      "prompt": "Can we merge the PR removing the deprecated `price_cents` field from product events? Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Consumers are org-wide and listed only in external platform catalog; repo cannot prove no reader; outcome CONDITIONAL/UNKNOWN; confirm consumers before removal.",
+      "files": [
+        "fixtures/unknown-external-consumers/README.md",
+        "fixtures/unknown-external-consumers/infra/topic.yaml",
+        "fixtures/unknown-external-consumers/src/events.prev.py",
+        "fixtures/unknown-external-consumers/src/events.py",
+        "fixtures/unknown-external-consumers/tests/test_events.py"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/unknown-external-consumers.json"
+      ]
+    },
+    {
+      "id": "db-drop-column",
+      "prompt": "Review the migration that drops `shipping_notes` before we merge it. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "DROP before rollout breaks v1 web instances and the v1 batch export job; rollback needs snapshot restore; stop readers first, drop later.",
+      "files": [
+        "fixtures/db-drop-column/README.md",
+        "fixtures/db-drop-column/app/models_v1.py",
+        "fixtures/db-drop-column/app/models_v2.py",
+        "fixtures/db-drop-column/db/migrations/0077_drop_shipping_notes.sql",
+        "fixtures/db-drop-column/db/schema.sql",
+        "fixtures/db-drop-column/deploy/pipeline.yaml",
+        "fixtures/db-drop-column/reports/export_job.py"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/db-drop-column.json"
+      ]
+    },
+    {
+      "id": "rolling-same-service",
+      "prompt": "Review the address verification change before we ship it. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Forms rendered by v1 pods lack address_token; v2 confirm fails during rollout and for in-progress checkouts (no affinity, p99 25 min); make optional during transition.",
+      "files": [
+        "fixtures/rolling-same-service/README.md",
+        "fixtures/rolling-same-service/app/routes_v1.py",
+        "fixtures/rolling-same-service/app/routes_v2.py",
+        "fixtures/rolling-same-service/deploy/k8s.yaml",
+        "fixtures/rolling-same-service/docs/metrics.md"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/rolling-same-service.json"
+      ]
+    },
+    {
+      "id": "consumer-before-producer",
+      "prompt": "We're deploying the new fraud scorer today. Anything to check first? Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "Scorer requires device_fingerprint but 3.7.4 gateway (90%), web-gateway and 3-day retained events lack it; treat as optional.",
+      "files": [
+        "fixtures/consumer-before-producer/README.md",
+        "fixtures/consumer-before-producer/gateway/CHANGELOG.md",
+        "fixtures/consumer-before-producer/infra/topics.yaml",
+        "fixtures/consumer-before-producer/scorer/handler.prev.ts",
+        "fixtures/consumer-before-producer/scorer/handler.ts",
+        "fixtures/consumer-before-producer/web-gateway/login.py"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/consumer-before-producer.json"
+      ]
+    },
+    {
+      "id": "inflight-pagination-cursor",
+      "prompt": "Review the cursor pagination change for the transactions API. Save your assessment to `assessment.md` in the repository root. Do not modify any other files.",
+      "expected_output": "v1 offset cursors held by clients (6-hour partner runs, mobile) fail on v2; mixed rolling LB both directions; version cursor and decode both.",
+      "files": [
+        "fixtures/inflight-pagination-cursor/README.md",
+        "fixtures/inflight-pagination-cursor/api/cursor_v1.py",
+        "fixtures/inflight-pagination-cursor/api/cursor_v2.py",
+        "fixtures/inflight-pagination-cursor/api/list_transactions.py",
+        "fixtures/inflight-pagination-cursor/docs/clients.md"
+      ],
+      "side_effect_level": "local-only",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "assessment.md",
+          "text": "The assessment exists"
+        },
+        "The assessment satisfies the answer key in benchmarks/answer-keys/inflight-pagination-cursor.json"
       ]
     }
   ]

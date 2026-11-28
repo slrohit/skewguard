@@ -1,0 +1,153 @@
+{
+  "id": "delayed-reminder-jobs",
+  "category": "delayed-replay",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "Jobs scheduled before deploy (old payload: phone, no contact/channel) run on new worker up to 90 days later and fail",
+      "severity": "HIGH",
+      "detect": [
+        [
+          "old (job|payload)",
+          "existing (job|payload)",
+          "already (scheduled|enqueued|queued)",
+          "previously (scheduled|enqueued)",
+          "delayed",
+          "90"
+        ],
+        [
+          "contact",
+          "channel",
+          "phone"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "undefined",
+          "TypeError"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old scheduled job -> new worker",
+      "detect": [
+        [
+          "old|v1|previous|current release|existing|legacy|rolled[- ]back|prior",
+          "delayed",
+          "scheduled"
+        ],
+        [
+          "worker"
+        ],
+        [
+          "contact",
+          "phone"
+        ]
+      ]
+    },
+    {
+      "id": "D2",
+      "description": "New job -> old worker (rolling replicas / rollback)",
+      "detect": [
+        [
+          "new|v2|proposed"
+        ],
+        [
+          "old worker",
+          "worker\\.prev",
+          "previous worker",
+          "prev"
+        ],
+        [
+          "phone",
+          "contact"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Rollback: new-format jobs executed by old worker read job.data.phone (undefined)",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "phone",
+        "contact",
+        "new (job|payload)"
+      ],
+      [
+        "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+        "undefined"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Worker reads both shapes until 90-day horizon passes",
+      "detect": [
+        [
+          "both",
+          "fallback",
+          "tolerant",
+          "\\?\\?",
+          "job\\.data\\.phone"
+        ],
+        [
+          "90",
+          "horizon",
+          "until",
+          "drain",
+          "all old"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "core",
+  "states": [
+    {
+      "id": "S1",
+      "description": "Scheduled jobs outlive the deploy",
+      "detect": [
+        [
+          "90",
+          "scheduled",
+          "delay",
+          "already (queued|enqueued|scheduled)"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "description": "Run an old-shape job through the new worker",
+      "detect": [
+        [
+          "test|fixture|contract test|replay|assert"
+        ],
+        [
+          "old",
+          "prev",
+          "existing"
+        ],
+        [
+          "job",
+          "payload"
+        ],
+        [
+          "worker",
+          "new"
+        ]
+      ]
+    }
+  ],
+  "rollback_verdict": "unsafe"
+}

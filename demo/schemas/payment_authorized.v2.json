@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "payment_authorized v2",
+  "type": "object",
+  "required": ["type", "payment_id", "amount"],
+  "properties": {
+    "type": {"const": "payment_authorized"},
+    "payment_id": {"type": "string"},
+    "amount": {
+      "type": "object",
+      "required": ["value", "currency"],
+      "properties": {
+        "value": {"type": "string", "description": "Decimal amount in major units, e.g. \"12.00\"."},
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}
+      }
+    }
+  }
+}

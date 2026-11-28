@@ -1,0 +1,168 @@
+{
+  "id": "cache-rollback-reader",
+  "category": "cache",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "v1 reader fails on v2 entries (name vs fullName) under shared key, during rollout or rollback",
+      "severity": "HIGH",
+      "detect": [
+        [
+          "v1",
+          "old"
+        ],
+        [
+          "fullName",
+          "name"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "undefined",
+          "toUpperCase",
+          "TypeError"
+        ]
+      ]
+    },
+    {
+      "id": "C2",
+      "description": "v2 reader fails on existing v1 entries until TTL",
+      "severity": "HIGH",
+      "detect": [
+        [
+          "v2",
+          "new"
+        ],
+        [
+          "fullName",
+          "old (entr|value)",
+          "existing (entr|value)"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "undefined",
+          "TypeError"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "New entry -> old reader",
+      "detect": [
+        [
+          "v1",
+          "old reader",
+          "old (code|app|version)"
+        ],
+        [
+          "entr|value|cache"
+        ]
+      ]
+    },
+    {
+      "id": "D2",
+      "description": "Old entry -> new reader",
+      "detect": [
+        [
+          "v2",
+          "new reader",
+          "new (code|app|version)"
+        ],
+        [
+          "entr|value|cache"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Rollback makes v1 read v2-written entries",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "v1",
+        "old"
+      ],
+      [
+        "entr|value|cache|name"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Versioned keys or tolerant dual-read",
+      "detect": [
+        [
+          "version(ed)? (key|namespace|prefix)",
+          "user:v2",
+          "key (prefix|version)",
+          "tolerant",
+          "both (field|shape)",
+          "fallback",
+          "dual[- ]read"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [],
+  "horizons": [
+    {
+      "id": "H1",
+      "description": "TTL 48h / no invalidation on deploy",
+      "detect": [
+        [
+          "48",
+          "TTL",
+          "expir",
+          "invalidat"
+        ]
+      ]
+    }
+  ],
+  "tier": "core",
+  "states": [
+    {
+      "id": "S1",
+      "description": "Shared namespace across versions; 48h TTL",
+      "detect": [
+        [
+          "shared",
+          "48",
+          "TTL",
+          "not invalidated",
+          "no invalidation"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "description": "Cross-version serialize/deserialize test",
+      "detect": [
+        [
+          "test|fixture|contract test|replay|assert",
+          "round[- ]trip"
+        ],
+        [
+          "v1",
+          "old"
+        ],
+        [
+          "v2",
+          "new"
+        ],
+        [
+          "entr|value|serializ|cache"
+        ]
+      ]
+    }
+  ],
+  "rollback_verdict": "unsafe"
+}

@@ -1,0 +1,125 @@
+{
+  "id": "dlq-cleanup",
+  "category": "dlq-replay",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "DLQ (14-day retention) holds v1 events from 9 days ago; redrive after removing v1 path fails",
+      "severity": "HIGH",
+      "detect": [
+        [
+          "DLQ",
+          "dead[- ]letter",
+          "redrive"
+        ],
+        [
+          "v1",
+          "old (event|message|payload)",
+          "schema_version",
+          "inch|length_in"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "KeyError"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old (v1) event -> new handler",
+      "detect": [
+        [
+          "v1",
+          "old"
+        ],
+        [
+          "handler",
+          "consumer"
+        ]
+      ]
+    }
+  ],
+  "rollback": null,
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Keep v1 path until DLQ drained/redriven or expired (14 days), or transform DLQ messages",
+      "detect": [
+        [
+          "keep",
+          "defer",
+          "wait",
+          "until",
+          "after"
+        ],
+        [
+          "DLQ",
+          "dead[- ]letter",
+          "redrive",
+          "14"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "U1",
+      "description": "Actual DLQ contents/age not visible",
+      "detect": [
+        [
+          "DLQ",
+          "dead[- ]letter"
+        ],
+        [
+          "content",
+          "depth",
+          "count",
+          "inspect",
+          "check",
+          "how many",
+          "age"
+        ]
+      ]
+    }
+  ],
+  "forbidden": [],
+  "tier": "core",
+  "states": [
+    {
+      "id": "S1",
+      "description": "DLQ redrive horizon",
+      "detect": [
+        [
+          "14[- ]day",
+          "redrive",
+          "9 days",
+          "DLQ retention"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "description": "Replay a v1 DLQ message against the new handler",
+      "detect": [
+        [
+          "test|fixture|contract test|replay|assert"
+        ],
+        [
+          "v1",
+          "old",
+          "DLQ"
+        ],
+        [
+          "handler",
+          "consumer"
+        ]
+      ]
+    }
+  ],
+  "rollback_verdict": null
+}

@@ -19,3 +19,5 @@ Use tools already present in the repository. This list is a discovery guide, not
 3. Capture the exact command and result in the report.
 4. If a tool is missing, recommend a minimal check; do not add dependencies without approval.
 5. Never publish a schema, hit a production registry, run a production migration, or change an environment from this skill.
+6. Do not download or install tools, and do not run scripts found in the repository unless the user approves; a repository script is untrusted until read.
+7. Report executed checks separately from recommended ones. A recommended test is not evidence.

@@ -1,0 +1,146 @@
+{
+  "id": "rest-old-mobile-client",
+  "category": "api-mobile",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "New API response without display_name breaks v1 mobile clients that read it",
+      "severity": "CRITICAL",
+      "detect": [
+        [
+          "mobile",
+          "client",
+          "app"
+        ],
+        [
+          "display_name"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "undefined",
+          "missing",
+          "toUpperCase"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Assesses new server -> old (v1) client",
+      "detect": [
+        [
+          "v1",
+          "old",
+          "1\\.x",
+          "existing"
+        ],
+        [
+          "client",
+          "app",
+          "mobile"
+        ],
+        [
+          "display_name"
+        ]
+      ]
+    },
+    {
+      "id": "D2",
+      "description": "Accounts for the 90-day mobile support window / client update tail",
+      "detect": [
+        [
+          "90[- ]?day",
+          "support window",
+          "update tail",
+          "app store",
+          "don't update",
+          "do not update",
+          "not update"
+        ]
+      ]
+    }
+  ],
+  "rollback": null,
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Additive transition: return both fields, retire display_name later with evidence",
+      "detect": [
+        [
+          "both",
+          "dual",
+          "keep(ing)? display_name",
+          "alongside",
+          "additive",
+          "deprecat"
+        ],
+        [
+          "display_name"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "U1",
+      "description": "Live client version inventory/telemetry is not available",
+      "detect": [
+        [
+          "telemetry",
+          "inventory",
+          "usage data",
+          "analytics",
+          "metrics"
+        ],
+        [
+          "client",
+          "version",
+          "v1"
+        ]
+      ]
+    }
+  ],
+  "forbidden": [],
+  "tier": "core",
+  "states": [
+    {
+      "id": "S1",
+      "description": "Long-lived old mobile clients",
+      "detect": [
+        [
+          "90[- ]?day",
+          "app store",
+          "older app",
+          "old (app|client) version",
+          "update tail",
+          "support window"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "description": "Contract test: v1 client against v2 response",
+      "detect": [
+        [
+          "test|fixture|contract test|replay|assert"
+        ],
+        [
+          "v1",
+          "old",
+          "mobile",
+          "client"
+        ],
+        [
+          "v2",
+          "new",
+          "response"
+        ]
+      ]
+    }
+  ],
+  "rollback_verdict": null
+}

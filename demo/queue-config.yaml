@@ -1,0 +1,9 @@
+# Mirrors a typical SQS setup for this demo; the simulator reads nothing from this file.
+queue: payments-authorized
+message_retention_hours: 168
+max_receive_count: 5
+dead_letter_queue: payments-authorized-dlq
+dlq_redrive: manual, routinely done after incidents
+producer_deploy: independent pipeline
+worker_deploy: rolling, 6 tasks, ~30 minutes overlap
+rollback: redeploy previous task definition

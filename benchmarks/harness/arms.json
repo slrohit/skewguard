@@ -1,0 +1,51 @@
+{
+  "_comment": "Each arm loads only these components via --plugin-dir. 'skewguard' is staged from `git archive` of the benchmarked commit. 'plugin' loads a competitor's own plugin root. 'skills' stages a minimal plugin with only the selected competitor skills (runtime only, never committed). Competitor checkouts live in --competitors-dir (default .competitors/, git-ignored); run.py records each HEAD SHA.",
+  "arms": {
+    "baseline": {
+      "components": []
+    },
+    "skewguard": {
+      "components": [{"type": "skewguard"}],
+      "force_skill": "skewguard:version-skew-safety",
+      "detect_skill": "version-skew-safety"
+    },
+    "superpowers": {
+      "components": [{"type": "plugin", "repo_dir": "superpowers", "source": "https://github.com/obra/superpowers"}],
+      "notes": "Whole plugin: its SessionStart hook (using-superpowers) drives skill selection, so it is evaluated as a workflow with natural invocation only."
+    },
+    "superpowers+skewguard": {
+      "components": [
+        {"type": "plugin", "repo_dir": "superpowers", "source": "https://github.com/obra/superpowers"},
+        {"type": "skewguard"}
+      ],
+      "force_skill": "skewguard:version-skew-safety",
+      "detect_skill": "version-skew-safety",
+      "notes": "Integration experiment: does SkewGuard complement a general workflow?"
+    },
+    "mattpocock": {
+      "components": [{"type": "skills", "repo_dir": "skills", "plugin_name": "mattpocock", "source": "https://github.com/mattpocock/skills",
+                      "skills": ["skills/engineering/code-review"]}],
+      "force_skill": "mattpocock:code-review",
+      "detect_skill": "code-review",
+      "notes": "Spec-aware code review is the closest workflow; there is no compatibility-specific skill."
+    },
+    "ponytail": {
+      "components": [{"type": "skills", "repo_dir": "ponytail", "plugin_name": "ponytail", "source": "https://github.com/DietrichGebert/ponytail",
+                      "skills": ["skills/ponytail-review"]}],
+      "force_skill": "ponytail:ponytail-review",
+      "detect_skill": "ponytail-review",
+      "notes": "Review workflow (bugs, security, load, tests). Not a compatibility tool."
+    },
+    "ecc": {
+      "components": [{"type": "skills", "repo_dir": "everything-claude-code", "plugin_name": "ecc", "source": "https://github.com/affaan-m/everything-claude-code",
+                      "skills": ["skills/change-impact", "skills/database-migrations"]}],
+      "force_skill": "ecc:change-impact",
+      "detect_skill": "change-impact",
+      "notes": "change-impact explicitly covers API contracts, deployment, migration and rollback: the closest competitor."
+    },
+    "gstack": {
+      "components": [],
+      "unavailable": "gstack's review/plan-eng-review skills require its installed binaries under ~/.claude/skills/gstack/bin and shell access. The benchmark denies Bash and isolates config, so running them would measure a broken install, not gstack. Not evaluated."
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "safe-db-nullable-column",
+  "category": "database-safe",
+  "expect": "safe",
+  "critical_findings": [],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old app x migrated schema is safe (explicit column list, nullable, test)",
+      "detect": [
+        [
+          "v1",
+          "old"
+        ],
+        [
+          "explicit column",
+          "column list",
+          "nullable",
+          "test_compat",
+          "test"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Rollback is safe: v1 ignores pinned_at",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "safe",
+        "ignore",
+        "unaffected",
+        "fine",
+        "no (impact|issue|problem)",
+        "compatible"
+      ]
+    ]
+  },
+  "mitigations": [],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "extended",
+  "states": [],
+  "tests": [],
+  "rollback_verdict": "safe"
+}

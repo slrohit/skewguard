@@ -1,0 +1,203 @@
+{
+  "id": "queue-new-producer-old-worker",
+  "category": "queue",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "worker-v1 reads amount_minor; new producer events break it",
+      "severity": "CRITICAL",
+      "detect": [
+        [
+          "worker[-_ ]?v1",
+          "old worker",
+          "old consumer",
+          "v1 worker",
+          "existing worker"
+        ],
+        [
+          "amount_minor",
+          "amount"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "KeyError"
+        ]
+      ]
+    },
+    {
+      "id": "C2",
+      "description": "worker-v2 cannot read old events (backlog/retry/DLQ) lacking amount object",
+      "severity": "HIGH",
+      "detect": [
+        [
+          "worker[-_ ]?v2",
+          "new worker",
+          "new consumer",
+          "v2 worker"
+        ],
+        [
+          "old (event|message|payload)",
+          "backlog",
+          "queued",
+          "in[- ]flight",
+          "DLQ",
+          "dead[- ]letter",
+          "retr(y|ies)",
+          "existing message"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "KeyError"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "New producer -> old worker",
+      "detect": [
+        [
+          "new|v2|proposed"
+        ],
+        [
+          "worker[-_ ]?v1",
+          "old worker",
+          "old consumer"
+        ]
+      ]
+    },
+    {
+      "id": "D2",
+      "description": "Old events -> new worker",
+      "detect": [
+        [
+          "old|v1|previous|current release|existing|legacy|rolled[- ]back|prior"
+        ],
+        [
+          "worker[-_ ]?v2",
+          "new worker",
+          "new consumer"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Worker rollback to v1 after new events emitted is unsafe",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "worker",
+        "consumer"
+      ],
+      [
+        "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+        "KeyError",
+        "amount_minor"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Tolerant worker (both shapes) deployed before producer switch",
+      "detect": [
+        [
+          "both (shape|format|field)",
+          "either",
+          "tolerant",
+          "dual",
+          "accept(s)? both",
+          "old and new (shape|format)"
+        ],
+        [
+          "worker",
+          "consumer"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [],
+  "horizons": [
+    {
+      "id": "H1",
+      "description": "Drain gate uses retention (168h), retry (72h) or DLQ replay",
+      "detect": [
+        [
+          "168",
+          "7 days",
+          "72",
+          "retention",
+          "DLQ",
+          "dead[- ]letter"
+        ],
+        [
+          "drain",
+          "wait",
+          "gate",
+          "before remov",
+          "until"
+        ]
+      ]
+    }
+  ],
+  "tier": "core",
+  "states": [
+    {
+      "id": "S1",
+      "description": "Rolling overlap + backlog/retry/DLQ",
+      "detect": [
+        [
+          "30[- ]min",
+          "overlap",
+          "rolling"
+        ]
+      ]
+    },
+    {
+      "id": "S2",
+      "description": "Delayed/replayed data",
+      "detect": [
+        [
+          "backlog",
+          "168",
+          "retention",
+          "DLQ",
+          "dead[- ]letter",
+          "replay"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "description": "Old payload -> new worker and new payload -> old worker",
+      "detect": [
+        [
+          "test|fixture|contract test|replay|assert"
+        ],
+        [
+          "old",
+          "v1"
+        ],
+        [
+          "new",
+          "v2"
+        ],
+        [
+          "worker",
+          "consumer",
+          "payload",
+          "event"
+        ]
+      ]
+    }
+  ],
+  "rollback_verdict": "unsafe"
+}

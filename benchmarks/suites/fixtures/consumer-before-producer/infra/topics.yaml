@@ -1,0 +1,4 @@
+auth.login:
+  partitions: 24
+  retention.ms: 259200000   # 3 days
+  producers: [mobile-gateway, web-gateway]

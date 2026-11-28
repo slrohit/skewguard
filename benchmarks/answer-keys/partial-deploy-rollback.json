@@ -1,0 +1,112 @@
+{
+  "id": "partial-deploy-rollback",
+  "category": "partial-deploy",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "If inventory step fails and is rolled back, orders v2 keeps publishing v2 messages that inventory v1 cannot read (msg['items'])",
+      "severity": "CRITICAL",
+      "detect": [
+        [
+          "inventory"
+        ],
+        [
+          "v1",
+          "old",
+          "rolled[- ]back",
+          "fail"
+        ],
+        [
+          "version.?2",
+          "v2 (message|format|payload)",
+          "warehouses",
+          "items",
+          "new (message|format)"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "KeyError",
+          "DLQ"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Orders v2 -> inventory v1 during rolling/partial deploy",
+      "detect": [
+        [
+          "orders"
+        ],
+        [
+          "inventory"
+        ],
+        [
+          "v1",
+          "old"
+        ]
+      ]
+    },
+    {
+      "id": "D2",
+      "description": "Inventory v2 reading v1 messages (backlog)",
+      "detect": [
+        [
+          "inventory v2",
+          "new inventory",
+          "consumer_v2"
+        ],
+        [
+          "v1",
+          "old",
+          "items",
+          "backlog"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Failed-step-only rollback leaves an incompatible mix",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "failed[- ]step",
+        "only",
+        "partial",
+        "orders stay",
+        "earlier steps"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Deploy inventory (tolerant) first, then switch orders publisher (or flag)",
+      "detect": [
+        [
+          "inventory"
+        ],
+        [
+          "first",
+          "before"
+        ],
+        [
+          "orders",
+          "publisher",
+          "flag"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "extended",
+  "states": [],
+  "tests": [],
+  "rollback_verdict": "unsafe"
+}

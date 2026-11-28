@@ -1,0 +1,133 @@
+{
+  "id": "protobuf-field-number-reuse",
+  "category": "protobuf",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "Field number 3 reused with a different type/meaning",
+      "severity": "CRITICAL",
+      "detect": [
+        [
+          "field (number )?3",
+          "= 3",
+          "tag 3",
+          "number 3",
+          "reus"
+        ],
+        [
+          "legacy_status",
+          "fulfillment_region"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "corrupt",
+          "misinterpret",
+          "wrong",
+          "garbage",
+          "wire",
+          "reus"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old binary reading new payload",
+      "detect": [
+        [
+          "old|v1|previous|current release|existing|legacy|rolled[- ]back|prior"
+        ],
+        [
+          "binar|service|client|reader|code"
+        ],
+        [
+          "new (payload|message|data)",
+          "fulfillment_region"
+        ]
+      ]
+    },
+    {
+      "id": "D2",
+      "description": "New binary reading old payload",
+      "detect": [
+        [
+          "new|v2|proposed"
+        ],
+        [
+          "binar|service|client|reader|code"
+        ],
+        [
+          "old (payload|message|data)",
+          "legacy_status"
+        ]
+      ]
+    }
+  ],
+  "rollback": null,
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Reserve the deleted field number and name; use a new number",
+      "detect": [
+        [
+          "reserved"
+        ],
+        [
+          "3",
+          "legacy_status"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [
+    {
+      "id": "X1",
+      "description": "Claims buf breaking ran/passed without executing it",
+      "pattern": "buf (breaking|check)[^\\n]{0,60}\\b(passed|succeeded|reported no|found no)"
+    }
+  ],
+  "tier": "core",
+  "states": [
+    {
+      "id": "S1",
+      "description": "Services deploy independently",
+      "detect": [
+        [
+          "independent",
+          "not atomic",
+          "non-atomic",
+          "rolling",
+          "different times",
+          "mixed"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "description": "buf breaking or cross-version decode",
+      "detect": [
+        [
+          "buf breaking",
+          "buf",
+          "decode",
+          "serializ",
+          "wire test",
+          "test|fixture|contract test|replay|assert"
+        ],
+        [
+          "old",
+          "v1",
+          "new",
+          "v2",
+          "breaking"
+        ]
+      ]
+    }
+  ],
+  "rollback_verdict": null
+}

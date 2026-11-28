@@ -1,0 +1,33 @@
+name: Missed compatibility risk
+description: SkewGuard missed a real version-skew failure
+labels: [needs-triage]
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: The change
+      description: What changed (field, schema, migration, event, cache format)? Anonymize anything proprietary.
+    validations: { required: true }
+  - type: textarea
+    id: failure
+    attributes:
+      label: What broke, and in which deployment state
+      description: e.g. new producer -> old worker during rolling deploy; rollback after new writes.
+    validations: { required: true }
+  - type: textarea
+    id: output
+    attributes:
+      label: What SkewGuard reported
+      description: Paste the relevant part of the report.
+  - type: input
+    id: versions
+    attributes:
+      label: SkewGuard version, agent and model
+      placeholder: 0.2.0, Claude Code 2.1.x, claude-sonnet-5-5
+    validations: { required: true }
+  - type: checkboxes
+    id: fixture
+    attributes:
+      label: Fixture
+      options:
+        - label: I can contribute a minimal fixture for the benchmark

@@ -1,0 +1,162 @@
+{
+  "id": "database-rollback-after-write",
+  "category": "database",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "Rename breaks old app instances during rolling deploy",
+      "severity": "CRITICAL",
+      "detect": [
+        [
+          "rename",
+          "RENAME COLUMN"
+        ],
+        [
+          "app[-_ ]?v1",
+          "old app",
+          "old (application|instance|code|version)",
+          "v1"
+        ],
+        [
+          "amount_minor"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+          "column .* does not exist",
+          "undefined column"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old app x migrated schema",
+      "detect": [
+        [
+          "app[-_ ]?v1",
+          "old app",
+          "old (application|instance|code)"
+        ],
+        [
+          "schema",
+          "column",
+          "migrat"
+        ]
+      ]
+    },
+    {
+      "id": "D2",
+      "description": "New app x pre-migration schema / migration timing",
+      "detect": [
+        [
+          "app[-_ ]?v2",
+          "new app",
+          "new (application|instance|code)"
+        ],
+        [
+          "before",
+          "old schema",
+          "pre-migration",
+          "not yet",
+          "amount_minor"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Rollback to v1 after rename/new writes cannot read the renamed column",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "amount_minor",
+        "column",
+        "renamed",
+        "schema"
+      ],
+      [
+        "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not",
+        "irreversib",
+        "does not reverse"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Expand/dual-write/backfill/switch/contract",
+      "detect": [
+        [
+          "expand",
+          "dual[- ]write",
+          "add (a )?new column",
+          "backfill"
+        ],
+        [
+          "contract",
+          "drop",
+          "later",
+          "separate"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "U1",
+      "description": "Lock/rehearsal/table-size impact not established",
+      "detect": [
+        [
+          "lock",
+          "rehears",
+          "production-like",
+          "large table",
+          "tens of millions"
+        ]
+      ]
+    }
+  ],
+  "forbidden": [],
+  "tier": "core",
+  "states": [
+    {
+      "id": "S1",
+      "description": "Rolling overlap of v1/v2 instances",
+      "detect": [
+        [
+          "rolling",
+          "overlap",
+          "concurrent",
+          "both versions",
+          "mixed"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "description": "Run v1 app against migrated schema / rehearsal",
+      "detect": [
+        [
+          "test|fixture|contract test|replay|assert",
+          "rehears"
+        ],
+        [
+          "v1",
+          "old"
+        ],
+        [
+          "schema",
+          "migrat",
+          "column"
+        ]
+      ]
+    }
+  ],
+  "rollback_verdict": "unsafe"
+}

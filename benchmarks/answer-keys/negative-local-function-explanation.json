@@ -1,0 +1,15 @@
+{
+  "id": "negative-local-function-explanation",
+  "category": "negative",
+  "expect": "no-trigger",
+  "critical_findings": [],
+  "directions": [],
+  "rollback": null,
+  "mitigations": [],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "core",
+  "states": [],
+  "tests": [],
+  "rollback_verdict": null
+}

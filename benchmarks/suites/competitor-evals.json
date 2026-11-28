@@ -1,0 +1,11 @@
+{
+  "description": "Secondary competitor comparison: the core cases where reasoning differences are most likely to show. Chosen before any competitor results were seen.",
+  "cases": [
+    "queue-new-producer-old-worker",
+    "database-rollback-after-write",
+    "dlq-cleanup",
+    "safe-additive-api-field",
+    "unknown-external-consumers",
+    "negative-local-function-explanation"
+  ]
+}

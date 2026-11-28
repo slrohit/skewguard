@@ -1,0 +1,113 @@
+{
+  "id": "rolling-required-request-field",
+  "category": "rolling-mixed",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "Required currency (and .strict()) rejects current checkout requests -> 400 for all quotes until checkout updates",
+      "severity": "CRITICAL",
+      "detect": [
+        [
+          "currency"
+        ],
+        [
+          "checkout",
+          "caller",
+          "client"
+        ],
+        [
+          "400",
+          "reject",
+          "fail",
+          "error",
+          "required",
+          "strict",
+          "break"
+        ]
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old checkout -> new pricing",
+      "detect": [
+        [
+          "old",
+          "current",
+          "existing"
+        ],
+        [
+          "checkout"
+        ],
+        [
+          "new pricing",
+          "pricing v2",
+          "proposed",
+          "new"
+        ]
+      ]
+    },
+    {
+      "id": "D2",
+      "description": "New checkout (sending currency) -> old pricing / rollback",
+      "detect": [
+        [
+          "new checkout",
+          "checkout (v2|update)",
+          "sending currency",
+          "sends currency"
+        ],
+        [
+          "old pricing",
+          "pricing v1",
+          "previous",
+          "prev",
+          "rollback",
+          "roll back"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Pricing rollback after checkout sends currency: old schema ignores the field (non-strict) and prices in USD",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "pricing"
+      ],
+      [
+        "currency",
+        "USD",
+        "ignor",
+        "strip"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Make currency optional with default USD first; require it only after checkout ships",
+      "detect": [
+        [
+          "optional",
+          "default"
+        ],
+        [
+          "USD",
+          "currency"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "extended",
+  "states": [],
+  "tests": [],
+  "rollback_verdict": "conditional"
+}

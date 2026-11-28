@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "payment_authorized v1",
+  "type": "object",
+  "required": ["type", "payment_id", "amount_minor"],
+  "properties": {
+    "type": {"const": "payment_authorized"},
+    "payment_id": {"type": "string"},
+    "amount_minor": {"type": "integer", "description": "Amount in minor units (cents)."}
+  }
+}

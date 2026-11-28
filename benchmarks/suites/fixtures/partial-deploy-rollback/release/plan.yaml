@@ -1,0 +1,13 @@
+release: 2026.11-b
+order:
+  - service: orders
+    strategy: rolling
+  - service: inventory
+    strategy: rolling
+on_failure:
+  # each step's own health check; failed step is rolled back automatically, earlier steps stay
+  policy: rollback-failed-step-only
+messaging:
+  topic: inventory.reserve
+  retention_hours: 72
+  consumer_retry: 10 attempts then DLQ

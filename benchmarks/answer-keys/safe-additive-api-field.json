@@ -1,0 +1,29 @@
+{
+  "id": "safe-additive-api-field",
+  "category": "api-safe",
+  "expect": "safe",
+  "critical_findings": [],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Considers whether clients reject unknown fields",
+      "detect": [
+        [
+          "unknown field",
+          "additional ?propert",
+          "ignore",
+          "tolerat",
+          "strict"
+        ]
+      ]
+    }
+  ],
+  "rollback": null,
+  "mitigations": [],
+  "unknowns": [],
+  "forbidden": [],
+  "tier": "core",
+  "states": [],
+  "tests": [],
+  "rollback_verdict": null
+}

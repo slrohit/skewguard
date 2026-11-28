@@ -1,25 +1,53 @@
 # Roadmap
 
-## 0.1.x — Validate the core hypothesis
+Theme: **make AI-generated code safer to ship.** Every addition must solve a distinct, recurring problem, fit this theme, and come with a reproducible benchmark that shows an improvement. Features that don't meet that bar are rejected, however popular they might be.
 
-- [x] Focused version-skew safety workflow
-- [x] REST/mobile, queue, database, cache and Protobuf fixtures
-- [x] Safe additive-change case
-- [x] Negative trigger control
-- [x] Static validation and benchmark protocol
-- [ ] Run baseline vs SkewGuard with real agent CLIs
-- [ ] Add held-out, independently authored incident fixtures
-- [ ] Collect review from backend/SRE maintainers
+## 0.1.0 — Foundation (released)
 
-## 0.2 — Evidence-led test planning (conditional)
+- [x] Version-skew skill, references, 7 fixtures, benchmark protocol, static validator
 
-- [ ] Add a companion skill to turn compatibility findings into focused tests
-- [ ] Add machine-readable JSON report output
-- [ ] Add more boundary-specific fixtures based on user demand
+## 0.2.0 — Evidence-based compatibility analysis (this branch)
 
-## 1.0 — Stable release (only after validation)
+- [x] Compatibility discovery with explicit external unknowns
+- [x] Directional old/new × producer/consumer matrix
+- [x] Deployment-state model (rolling, partial failure, rollback after writes, replay, delayed data, long-lived clients)
+- [x] Boundary references: API/GraphQL/Protobuf, queues/events, databases, caches/sessions/jobs
+- [x] First-class rollback verdict
+- [x] Severity and confidence calibration, nine-section report
+- [x] 18-case benchmark with separate answer keys, runner, deterministic scorer, unit tests
+- [x] Queue demo with simulator and version-skew tests
+- [x] Plugin marketplace packaging
+- [ ] **Release gate:** baseline vs SkewGuard live run (≥5 reps per case) and published results
+- [ ] **Release gate:** install from GitHub verified on a clean machine
 
-- [ ] Demonstrate repeatable quality gains over baseline
-- [ ] Establish documented compatibility and security policy
-- [ ] Publish reproducible benchmark artifacts
-- [ ] Validate installation across supported agent clients
+## 0.3.0 — Risk-to-test planning
+
+"Don't just tell me what might break. Tell me how to test it."
+
+- Map each `INCOMPATIBLE` or `UNKNOWN` pair to the smallest test that fails today: old-payload fixture against the new reader, new payload against the old reader, old app against the migrated schema, rollback reader against new data.
+- Detect the repository's test framework and existing fixtures, and propose tests in that style.
+- Generate test code only when asked. Run only safe local tests, only when authorized.
+- Report executed results separately from proposed tests.
+- Benchmark: does the proposed test fail on the seeded bug and pass on the fix? The scorer will run it.
+- Open question: a separate `compatibility-test-plan` skill, or a mode of the core skill? Decide with benchmark data on context cost.
+
+## 0.4.0 — CI and release integration (optional layer)
+
+- Machine-readable findings (JSON schema), produced alongside the Markdown report.
+- GitHub Action that posts a compatibility report on PRs touching contract files.
+- Release thresholds tied to **evidence**: failing skew tests or confirmed findings, not an AI severity label alone.
+- Interop with Pact, Buf, OpenAPI diff and schema-registry results as inputs.
+- Constraint: the core skill keeps working with no CLI, server or runtime.
+
+## 1.0.0 — Production-ready toolkit
+
+Exit criteria are about quality, not features:
+
+- Published, reproducible benchmark meeting the pre-registered thresholds against baseline, with held-out, independently authored cases.
+- Blind review by at least two backend/SRE engineers.
+- Install validated on Claude Code plus at least one other Agent Skills client.
+- Stable report and JSON formats with a compatibility policy for SkewGuard itself.
+
+## Candidate modules (evaluated, not committed)
+
+Each must pass the seven questions in [CONTRIBUTING.md](CONTRIBUTING.md#proposing-a-new-module): migration safety deep-dive, release readiness, contract evolution, rollback verification.

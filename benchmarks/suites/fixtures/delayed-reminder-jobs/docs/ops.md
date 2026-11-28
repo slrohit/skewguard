@@ -1,0 +1,3 @@
+- Appointments can be booked up to 90 days ahead.
+- Queue backend: Redis (BullMQ). Jobs persist across deploys.
+- Producer (API) and worker are deployed together from one image, rolling, 4 replicas.

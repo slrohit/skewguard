@@ -1,0 +1,9 @@
+kind: Deployment
+spec:
+  replicas: 10
+  strategy:
+    rollingUpdate: {maxSurge: 2, maxUnavailable: 0}
+---
+kind: Service
+spec:
+  sessionAffinity: None   # any pod may serve any request

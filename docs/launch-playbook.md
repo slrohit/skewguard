@@ -29,7 +29,7 @@ Do not fake a competitor result or edit the competitor's output. Use the same pr
 ### Before launch
 
 - Run the static validator and verify the plugin loads in a clean Claude Code installation.
-- Run the seven-case suite with at least five repetitions for baseline and SkewGuard.
+- Run the 18-case suite with at least five repetitions for baseline and SkewGuard.
 - Fix any safety failure before publishing.
 - Add three independently authored held-out cases, ideally drawn from anonymized real incidents.
 - Have at least two experienced backend/SRE engineers review the answer key and sample reports.
@@ -65,10 +65,72 @@ Do not fake a competitor result or edit the competitor's output. Use the same pr
 
 The first milestone is not 100k stars. It is ten independent engineers who install it, use it on a real change, and come back with a concrete improvement or incident it helped prevent.
 
-## Potential v0.2+ expansion (only after the core is validated)
+## Launch kit (drafts, not yet published)
 
-- `compatibility-test-plan`: turn each `INCOMPATIBLE` or `UNKNOWN` matrix pair into focused contract/serialization/rollback test cases using the repository's existing test stack.
-- Additional boundary playbooks for GraphQL persisted operations, Kafka schema registry modes, workflow engines, object-storage formats and long-lived background jobs.
-- Optional machine-readable report format for CI policy checks.
+**Hard rule:** every number in these drafts must come from `benchmarks/reports/BENCHMARK_RESULTS.md` with linked artifacts. Placeholders like `<recall>` stay unfilled until there's a real run. Post only where self-promotion is allowed, once per community.
 
-Do not ship an all-in-one release until the first skill proves it can find real issues with an acceptable false-positive rate.
+### 1. Project announcement (GitHub release / blog intro)
+
+> **SkewGuard: your tests passed, but will your deployment survive old and new versions running together?**
+> SkewGuard is an open-source skill for Claude Code. It checks a change against every version that will coexist with it during a rollout: old workers, queued messages, cached values, migrated rows, installed mobile apps, and the version you roll back to. It produces a directional compatibility matrix, a rollback verdict, a safe rollout order and the tests that would prove it. It's read-only, Markdown-only, and MIT-licensed.
+
+### 2. Technical problem demonstration
+
+Use [`demo`](../demo/): the happy-path tests pass, `simulate.py unsafe` shows three failing states, and `simulate.py safe` shows the corrected sequence. Everything runs locally and deterministically in two minutes.
+
+### 3. Benchmark announcement (after a real run only)
+
+> We ran baseline Claude Code and SkewGuard on 18 version-skew cases (<reps> reps each, <model>, Claude Code <version>). Critical-risk recall went from <baseline> to <skewguard>, and the false-positive rate on safe/negative controls went from <a> to <b>. We also report every case where SkewGuard did worse. Raw transcripts: <link>.
+
+### 4. Installation tutorial
+
+Short: `/plugin marketplace add slrohit/skewguard` → `/plugin install skewguard@skewguard` → ask "Is this change safe to deploy?" in a repo with a queue or migration. Long form: [installation.md](installation.md).
+
+### 5. Screen-recording script (≈90 seconds)
+
+1. (0–15s) Show the PR diff: the producer and worker change `amount_minor` → `amount`. Run the happy-path tests: green.
+2. (15–35s) `python3 simulate.py unsafe`: pause on the KeyError lines in rollout, DLQ redrive and rollback.
+3. (35–70s) Ask Claude Code with SkewGuard and scroll the **real** report: matrix, deployment states, rollback verdict.
+4. (70–90s) `python3 simulate.py safe`: all green. End on the install line.
+
+Don't splice runs together or edit the model's output.
+
+### 6. Technical blog post outline
+
+1. Production never upgrades atomically (rolling deploys, queues, caches, mobile tails, rollback).
+2. Compatibility is directional: four producer/consumer pairs.
+3. Compatibility is temporal: the twelve deployment states.
+4. Rollback is a compatibility test, not a button.
+5. Worked example with the demo.
+6. What we measured, and how (protocol, answer keys, isolation, limitations).
+7. What SkewGuard does not do; how it complements Pact, Buf and schema registries.
+
+### 7. Hacker News (Show HN)
+
+Title: `Show HN: SkewGuard – check a change against the old versions still running in prod`
+Body: two sentences of problem, a link to the 2-minute demo, the honest benchmark status, and what kind of feedback you want (missed cases, false positives). No superlatives.
+
+### 8. Reddit drafts
+
+- r/ExperiencedDevs: lead with the problem and the demo. Ask for incidents that a tool like this would or wouldn't have caught. Link to the repo at the end.
+- r/devops / r/sre: frame it around rollback safety and the rollout-sequence output.
+- r/ClaudeAI: frame it around installation and how the skill is structured (progressive disclosure, benchmark).
+Check each subreddit's self-promotion rules first.
+
+### 9. LinkedIn
+
+> Most deploy incidents I've seen weren't bugs in the new code. They were the old code meeting the new data. I built SkewGuard, an open-source Claude Code skill that checks a change against every version that coexists during a rollout and a rollback. Two-minute demo and benchmark methodology: <link>. I'd value missed cases from your own incidents.
+
+### 10. Contributor onboarding
+
+- Label 10 starter issues: one fixture per untested boundary (GraphQL persisted operations, Avro registry modes, MySQL online DDL, session stores, feature-flag config skew).
+- CONTRIBUTING.md explains how to write a case without answer hints. Review the first PRs from each contributor quickly.
+- Monthly: re-run the benchmark, publish the trend and credit contributed cases.
+
+## Potential expansion (only after validation)
+
+- `compatibility-test-plan` (v0.3): map each `INCOMPATIBLE`/`UNKNOWN` pair to the smallest failing test.
+- More boundary references driven by contributed fixtures.
+- Machine-readable findings for CI (v0.4).
+
+Don't ship an all-in-one release until the core skill shows measured value with an acceptable false-positive rate.

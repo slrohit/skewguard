@@ -1,10 +1,12 @@
 {
   "name": "skewguard",
-  "version": "0.1.0",
-  "description": "Find compatibility failures caused by old and new software versions running at the same time.",
+  "version": "0.2.0",
+  "description": "Find compatibility failures between old and new versions that coexist during deployments, migrations and rollbacks.",
   "author": {
     "name": "SkewGuard contributors"
   },
+  "homepage": "https://github.com/slrohit/skewguard",
+  "repository": "https://github.com/slrohit/skewguard",
   "license": "MIT",
   "keywords": [
     "agent-skills",
@@ -12,6 +14,8 @@
     "distributed-systems",
     "backwards-compatibility",
     "version-skew",
+    "database-migrations",
+    "rollback",
     "rollouts"
   ]
 }

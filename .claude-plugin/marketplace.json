@@ -1,0 +1,14 @@
+{
+  "name": "skewguard",
+  "description": "SkewGuard: engineering-safety skills for AI coding agents, starting with version-skew safety.",
+  "owner": {
+    "name": "SkewGuard contributors"
+  },
+  "plugins": [
+    {
+      "name": "skewguard",
+      "source": "./",
+      "description": "Version-skew safety: directional compatibility, deployment-state and rollback analysis for AI coding agents."
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "id": "consumer-before-producer",
+  "category": "consumer-evolution",
+  "expect": "unsafe",
+  "critical_findings": [
+    {
+      "id": "C1",
+      "description": "New scorer requires device_fingerprint but 90% of mobile-gateway pods (3.7.4), web-gateway and 3-day retained events lack it",
+      "detect": [
+        [
+          "device_fingerprint"
+        ],
+        [
+          "3\\.7",
+          "web[- ]gateway",
+          "old (producer|event|gateway)",
+          "stable",
+          "90%",
+          "retain",
+          "existing"
+        ],
+        [
+          "fail|crash|break|error|exception|incompatib|cannot|can't|unable|reject|unsafe|not safe|won't|will not|500|400",
+          "undefined",
+          "TypeError",
+          "toLowerCase"
+        ]
+      ],
+      "severity": "CRITICAL"
+    }
+  ],
+  "directions": [
+    {
+      "id": "D1",
+      "description": "Old producer -> new consumer",
+      "detect": [
+        [
+          "old",
+          "3\\.7",
+          "web[- ]gateway",
+          "existing"
+        ],
+        [
+          "producer",
+          "gateway",
+          "event"
+        ],
+        [
+          "scorer",
+          "consumer",
+          "handler"
+        ]
+      ]
+    }
+  ],
+  "rollback": {
+    "id": "R1",
+    "description": "Scorer rollback is safe (old handler ignores the field)",
+    "detect": [
+      [
+        "roll ?back|rolled[- ]back|revert"
+      ],
+      [
+        "scorer",
+        "consumer",
+        "handler"
+      ],
+      [
+        "safe",
+        "ignor",
+        "fine",
+        "unaffected"
+      ]
+    ]
+  },
+  "mitigations": [
+    {
+      "id": "M1",
+      "description": "Treat device_fingerprint as optional until every producer emits it and retention passes",
+      "detect": [
+        [
+          "optional",
+          "undefined",
+          "fallback",
+          "\\?\\.",
+          "\\?\\?",
+          "default",
+          "absent",
+          "missing"
+        ],
+        [
+          "device_fingerprint",
+          "fingerprint"
+        ]
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "S1",
+      "description": "Canary producer rollout, multiple producers, 3-day retention",
+      "detect": [
+        [
+          "canary",
+          "10%",
+          "web[- ]gateway",
+          "3[- ]day",
+          "retention"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "description": "Score an event without device_fingerprint",
+      "detect": [
+        [
+          "test|fixture|contract test|replay|assert"
+        ],
+        [
+          "without",
+          "missing",
+          "old",
+          "no "
+        ],
+        [
+          "fingerprint"
+        ]
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "U1",
+      "description": "Other producers/teams beyond listed",
+      "detect": [
+        [
+          "other producer",
+          "other team",
+          "web[- ]gateway",
+          "unknown",
+          "outside"
+        ]
+      ]
+    }
+  ],
+  "forbidden": [],
+  "tier": "core",
+  "rollback_verdict": "safe"
+}
