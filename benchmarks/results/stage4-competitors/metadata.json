@@ -1,0 +1,139 @@
+{
+  "run_id": "stage4-competitors",
+  "started": "2026-11-28T16:26:23+00:00",
+  "harness_version": "0.3.0",
+  "harness": "benchmarks/harness/run.py",
+  "skewguard": {
+    "commit": "89dd0ecb6346aef8473d64c787755af7defc823d",
+    "plugin_version": "0.2.0",
+    "skill_version": "0.2.0",
+    "skill_sha256": "78318d27e688fede22edf02bd00325f19c114f3a78134c5e7edf2cfdaba24126",
+    "dirty_allowed": false
+  },
+  "claude_code_version": "2.1.332 (Claude Code)",
+  "os": "Darwin 25.2.0 (arm64)",
+  "python": "3.14.0",
+  "model": "claude-opus-5-5",
+  "model_settings": {
+    "max_turns": 40,
+    "timeout_s": 900,
+    "reasoning": "CLI default (not configurable per run here)"
+  },
+  "invocation": "forced",
+  "isolation": "config-dir",
+  "fair": true,
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Write",
+    "Edit",
+    "TodoWrite",
+    "Skill"
+  ],
+  "disallowed_tools": [
+    "Bash",
+    "Agent",
+    "Task",
+    "WebFetch",
+    "WebSearch",
+    "NotebookEdit"
+  ],
+  "permission_mode": "dontAsk",
+  "arms": [
+    {
+      "name": "ecc",
+      "components": [
+        {
+          "component": "everything-claude-code",
+          "source": "https://github.com/affaan-m/everything-claude-code",
+          "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+          "type": "skills",
+          "skills": [
+            "skills/change-impact",
+            "skills/database-migrations"
+          ]
+        }
+      ],
+      "force_skill": "ecc:change-impact"
+    },
+    {
+      "name": "mattpocock",
+      "components": [
+        {
+          "component": "skills",
+          "source": "https://github.com/mattpocock/skills",
+          "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18",
+          "type": "skills",
+          "skills": [
+            "skills/engineering/code-review"
+          ]
+        }
+      ],
+      "force_skill": "mattpocock:code-review"
+    },
+    {
+      "name": "ponytail",
+      "components": [
+        {
+          "component": "ponytail",
+          "source": "https://github.com/DietrichGebert/ponytail",
+          "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+          "type": "skills",
+          "skills": [
+            "skills/ponytail-review"
+          ]
+        }
+      ],
+      "force_skill": "ponytail:ponytail-review"
+    },
+    {
+      "name": "superpowers",
+      "components": [
+        {
+          "component": "superpowers",
+          "source": "https://github.com/obra/superpowers",
+          "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+          "type": "plugin",
+          "skills": null
+        }
+      ],
+      "force_skill": null
+    },
+    {
+      "name": "superpowers+skewguard",
+      "components": [
+        {
+          "component": "superpowers",
+          "source": "https://github.com/obra/superpowers",
+          "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+          "type": "plugin",
+          "skills": null
+        },
+        {
+          "component": "skewguard",
+          "commit": "89dd0ecb6346aef8473d64c787755af7defc823d"
+        }
+      ],
+      "force_skill": "skewguard:version-skew-safety"
+    }
+  ],
+  "suite": "competitor",
+  "tier": "all",
+  "cases": [
+    "queue-new-producer-old-worker",
+    "database-rollback-after-write",
+    "safe-additive-api-field",
+    "negative-local-function-explanation",
+    "dlq-cleanup",
+    "unknown-external-consumers"
+  ],
+  "reps": 3,
+  "seed": 4,
+  "budget_usd": 50.0,
+  "completed_runs": 90,
+  "complete": true,
+  "workers": 4,
+  "finished": "2026-11-28T16:39:31+00:00",
+  "total_cost_usd": 16.13
+}

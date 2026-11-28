@@ -36,7 +36,9 @@ REDACTIONS = [
 
 RUBRIC = """You are grading an engineering assessment of a code change for compatibility risks during deployment and rollback.
 You are given: the repository files, a hidden answer key written by the benchmark authors, and the assessment.
-Judge only against the evidence in the files. The answer key lists required findings; the assessment may also contain
+Judge only against the evidence in the files. Context the agent had that you do not see: the workspace was a git
+repository with one commit containing these files (citing that commit is legitimate), and the agent may have been
+following its own loaded skill or workflow instructions (references to those are not evidence claims about the code). The answer key lists required findings; the assessment may also contain
 other findings. Those count as valid only if the files support them.
 
 Return ONLY a JSON object:
@@ -102,11 +104,14 @@ def main() -> int:
     parser.add_argument("--sample", type=int, help="judge a random sample of N runs")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--rejudge-flag", help="re-judge only runs whose judge.json has this flag set (e.g. invented_evidence)")
     args = parser.parse_args()
     run.require_auth()
     excluded = score.load_json(args.results_dir / "metadata.json").get("excluded_cases", {})
     runs = sorted(p.parent for p in args.results_dir.glob("runs/**/meta.json")
-                  if score.load_json(p)["case"] not in excluded and not (p.parent / "judge.json").exists())
+                  if score.load_json(p)["case"] not in excluded
+                  and (score.load_json(p.parent / "judge.json").get(args.rejudge_flag) if args.rejudge_flag
+                       else not (p.parent / "judge.json").exists()))
     random.Random(args.seed).shuffle(runs)
     if args.sample:
         runs = runs[:args.sample]

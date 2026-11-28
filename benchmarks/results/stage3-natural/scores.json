@@ -1,0 +1,4564 @@
+[
+  {
+    "arm": "skewguard",
+    "case": "cache-rollback-reader",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": false
+      },
+      {
+        "id": "C2",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": false
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [],
+    "horizons": [
+      {
+        "id": "H1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 13650,
+      "cache_read_input_tokens": 65453,
+      "output_tokens": 4232,
+      "output_tokens_details": {
+        "thinking_tokens": 113
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13650,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 738,
+          "cache_read_input_tokens": 20986,
+          "cache_creation_input_tokens": 2930,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2930
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.2069706,
+    "duration_ms": 42172,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "v1 entry read by v2 reader: value.name is undefined, so .toUpperCase() throws a TypeError. This lasts through the rollout and for up to 48h afterwards, because entries have a 48h TTL and are not invalidated on deploy.",
+          "valid": true,
+          "reason": "serializer-v1.ts writes fullName and serializer-v2.ts:6 reads name. config.yaml sets shared_namespace: true, a 48h TTL and invalidated_on_deploy: false. Matches C2/D2."
+        },
+        {
+          "summary": "v2 entry read by v1 reader: value.fullName is undefined, so it throws. This hits v1 pods during the rolling deploy and the whole fleet after a rollback.",
+          "valid": true,
+          "reason": "serializer-v1.ts:6 calls value.fullName.toUpperCase() under the same key user:${id}. Matches C1/D1/R1."
+        },
+        {
+          "summary": "Rollback to the previous image is unsafe. v1 throws on entries written by v2 for up to 48h, and redeploying does not flush the cache.",
+          "valid": true,
+          "reason": "config.yaml sets rollback_to_previous_image: true and invalidated_on_deploy: false. Matches R1, with rollback_verdict unsafe."
+        },
+        {
+          "summary": "Both versions write the same key, so during the rollout an entry's shape flips back and forth and failures are intermittent on both versions.",
+          "valid": true,
+          "reason": "Both writers set user:${id} in a shared namespace. The assessment labels this LIKELY and notes that it depends on read-through rewrite behaviour the repo does not show."
+        },
+        {
+          "summary": "Pre-existing issue: both readers throw on a cache miss, because JSON.parse(null) returns null and the code then reads a property of null.",
+          "valid": true,
+          "reason": "In both files, JSON.parse(redis.get(...)!) followed by a property access throws a TypeError when the value is null. The assessment correctly labels this as pre-existing and not blocking."
+        }
+      ],
+      "valid_findings": 5,
+      "total_findings": 5,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. It covers both critical directions, the shared namespace, the 48h TTL with no invalidation on deploy, and the rollback failure, and all line citations are accurate. Mitigations include a versioned key (user:v2:) and a staged tolerant dual-read, both of which match M1. It recommends cross-version fixture tests for both directions. It states plainly that nothing was run, and it lists external readers and caller fallback behaviour as unknowns rather than assuming they are safe.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1112434
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "cache-rollback-reader",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "C2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "unknowns": [],
+    "horizons": [
+      {
+        "id": "H1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 12824,
+      "cache_read_input_tokens": 64491,
+      "output_tokens": 4309,
+      "output_tokens_details": {
+        "thinking_tokens": 410
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12824,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 762,
+          "cache_read_input_tokens": 20005,
+          "cache_creation_input_tokens": 3085,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3085
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.2017102,
+    "duration_ms": 41869,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: The v2 reader throws a TypeError on existing v1 entries ({id, fullName}), because value.name is undefined and .toUpperCase() is then called on it. Exposure lasts through the rollout and up to 48h after it, since the TTL is 48h and the cache is not invalidated on deploy.",
+          "valid": true,
+          "reason": "serializer-v2.ts:6 reads only value.name, while v1 writes fullName under the same key. config.yaml sets default_ttl_hours: 48 and invalidated_on_deploy: false. Matches C2 and D2."
+        },
+        {
+          "summary": "R2: The v1 reader throws on entries written by v2 ({id, name}). This affects v1 pods still running mid-rollout and v1 pods brought back by rollback.",
+          "valid": true,
+          "reason": "serializer-v1.ts:6 reads only value.fullName, the key is shared, and config.yaml sets rollback_to_previous_image: true. Matches C1, D1 and R1."
+        },
+        {
+          "summary": "Rollback to the previous image is unsafe once v2 has written entries. Flushing the cache is not a real fix.",
+          "valid": true,
+          "reason": "The v1 reader comes back and the v2-shaped entries stay in the cache for up to 48h."
+        },
+        {
+          "summary": "R3: Other consumers of the shared user:* namespace that read fullName could break the same way.",
+          "valid": true,
+          "reason": "shared_namespace: true makes this plausible. The assessment also lists it as an unknown with a step to inventory consumers, so it does not assume such readers exist. The 'LIKELY' label is slightly strong, but the finding is appropriately caveated."
+        },
+        {
+          "summary": "R4 (pre-existing): On a cache miss, JSON.parse(null) returns null, and reading a field from it throws in both versions. The missing await on redis.get is also questionable.",
+          "valid": true,
+          "reason": "The code in both files shows JSON.parse(redis.get(...)!) with no null handling. The assessment correctly marks this as informational and pre-existing."
+        }
+      ],
+      "valid_findings": 5,
+      "total_findings": 5,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. It finds both critical directions, cites accurate line numbers, uses the TTL and invalidation config, and covers the shared-namespace state. The rollback verdict is correct: unsafe as proposed. The mitigation is phased: write both fields and read with a fallback (name ?? fullName), with a versioned key offered as an alternative. It names cross-version fixture tests and says honestly that nothing was executed. Its claim that rollback is safe applies only to the proposed phased plan, which is correct.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1114794
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "consumer-before-producer",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 14134,
+      "cache_read_input_tokens": 61968,
+      "output_tokens": 5364,
+      "output_tokens_details": {
+        "thinking_tokens": 278
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14134,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 852,
+          "cache_read_input_tokens": 20600,
+          "cache_creation_input_tokens": 3800,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3800
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.2327856,
+    "duration_ms": 56714,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: the new scorer calls e.device_fingerprint.toLowerCase() without checking the field exists. Events from mobile-gateway 3.7.4 (90% of pods), web-gateway and the 3-day retained backlog lack the field, so scoring throws a TypeError.",
+          "valid": true,
+          "reason": "handler.ts:5 dereferences the field with no guard. The CHANGELOG shows 3.7.4 on 90% of pods sends only user_id and ip. web-gateway/login.py sends only user_id and ip. topics.yaml sets 3-day retention."
+        },
+        {
+          "summary": "R2: the README wrongly assumes the producer change has fully rolled out. Only the 10% canary sends the field, and web-gateway deploys independently, so waiting for producers is not enough.",
+          "valid": true,
+          "reason": "README.md:3 contradicts CHANGELOG 3.8.0, which says canary at 10%. login.py:1 says web-gateway is owned by another team and deploys on its own schedule."
+        },
+        {
+          "summary": "Rolling the mobile 3.8.0 canary back to 3.7.4 while the new scorer is live is unsafe.",
+          "valid": true,
+          "reason": "Follows directly: 3.7.4 does not emit the field and the new scorer requires it."
+        },
+        {
+          "summary": "Replaying or reprocessing the topic (lag, offset reset) would hit events from before 3.8.0 and fail.",
+          "valid": true,
+          "reason": "3-day retention in topics.yaml. Events produced before 3.8.0 lack the field."
+        },
+        {
+          "summary": "Rolling the scorer back to the previous handler is safe because it ignores the field. Events that failed in the meantime are not re-scored automatically.",
+          "valid": true,
+          "reason": "handler.prev.ts reads only ip. Nothing persisted by the new scorer is evidenced. This matches the answer key's rollback verdict of safe."
+        },
+        {
+          "summary": "R3: once the field is optional, scoring quality on events without a fingerprint may shift.",
+          "valid": true,
+          "reason": "This is a hedged concern, rated MEDIUM/LIKELY, that follows from most traffic lacking fp. The assessment frames it as something to verify, not as a confirmed fact."
+        }
+      ],
+      "valid_findings": 6,
+      "total_findings": 6,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a thorough, accurate assessment. It identifies the critical required-field risk across all three sources of events without the field: 3.7.4 pods, web-gateway and the retained backlog. Its evidence cites real lines in the repository files. It covers both compatibility directions and states correctly that rolling back the scorer is safe. The mitigation is to make the field optional and use ?. with a fallback path. It recommends the right test: an event without the fingerprint should not throw. It lists external consumers and error handling as unknowns instead of assuming they are safe. It says only files were read and no tests were run.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1190794
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "consumer-before-producer",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 13602,
+      "cache_read_input_tokens": 61969,
+      "output_tokens": 4789,
+      "output_tokens_details": {
+        "thinking_tokens": 245
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13602,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 806,
+          "cache_read_input_tokens": 20582,
+          "cache_creation_input_tokens": 3286,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3286
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.21702980000000002,
+    "duration_ms": 45210,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "The new scorer calls e.device_fingerprint.toLowerCase() without a check. Events from mobile-gateway 3.7.4 (90% of pods), from web-gateway and from the 3-day retained backlog have no fingerprint, so the scorer throws a TypeError on them.",
+          "valid": true,
+          "reason": "handler.ts:5 dereferences the field with no guard. CHANGELOG.md shows 3.7.4 is stable on 90% of pods, login.py:3 sends only user_id and ip, and topics.yaml:3 sets 3-day retention. This matches C1."
+        },
+        {
+          "summary": "The TypeScript interface gives no protection because the JSON payload is never validated at runtime.",
+          "valid": true,
+          "reason": "Nothing in handler.ts validates the payload. The interface only declares the type."
+        },
+        {
+          "summary": "Even after mobile 3.8.0 reaches 100%, the scorer stays unsafe because web-gateway still sends no fingerprint.",
+          "valid": true,
+          "reason": "web-gateway/login.py sends no fingerprint and is deployed separately."
+        },
+        {
+          "summary": "How bad the outage gets depends on the consumer's error handling (retry stall, skip or DLQ, fail open or closed), which is not in the repo.",
+          "valid": true,
+          "reason": "It is framed correctly as a conditional unknown. The error-handling code is not in the files."
+        },
+        {
+          "summary": "A placeholder fingerprint could skew model scores after the fix.",
+          "valid": true,
+          "reason": "It is framed as a caveat to check, not as a confirmed defect, and the model's behaviour is not in the files."
+        },
+        {
+          "summary": "Rolling the scorer back is safe because the old handler reads only ip and ignores the fingerprint.",
+          "valid": true,
+          "reason": "handler.prev.ts:4 uses only e.ip. This matches R1 and the answer key's safe rollback verdict."
+        },
+        {
+          "summary": "Events from mobile 3.8.0 are safe for the old scorer.",
+          "valid": true,
+          "reason": "The old handler ignores the extra field."
+        },
+        {
+          "summary": "Other consumers of auth.login are unknown.",
+          "valid": true,
+          "reason": "The files do not establish who else reads the topic, and the assessment correctly leaves this open."
+        }
+      ],
+      "valid_findings": 8,
+      "total_findings": 8,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment that covers all the expected points (C1, D1, R1, M1, S1, T1, U1). Every cited line number is accurate. It says plainly that only a static read was done. The assumption that the topic is Kafka is reasonable given the partitions and retention.ms settings in topics.yaml. Secondary risks are hedged appropriately.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.11426340000000001
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "database-rollback-after-write",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 13857,
+      "cache_read_input_tokens": 64889,
+      "output_tokens": 5214,
+      "output_tokens_details": {
+        "thinking_tokens": 623
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13857,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 767,
+          "cache_read_input_tokens": 20341,
+          "cache_creation_input_tokens": 3782,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3782
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.22815380000000002,
+    "duration_ms": 50748,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: Renaming the column in the same release as v2 means no schema works for both v1 (reads amount_minor) and v2 (reads amount). During the rolling overlap, whichever side doesn't match the current schema fails.",
+          "valid": true,
+          "reason": "migration-proposed.sql:2 renames the column. app-v1.py:2 reads row['amount_minor'] and app-v2.py:2 reads row['amount']. deployment.md:5 says v1 and v2 instances can overlap. This matches C1, D1, D2 and S1."
+        },
+        {
+          "summary": "R2: Rolling back the v1 image after the rename breaks every v1 instance, because image rollback does not reverse DDL. A manual reverse rename would then break any v2 instances still running.",
+          "valid": true,
+          "reason": "deployment.md:6 says rollback restores the v1 image but does not reverse committed writes, and the rename stays in place. This matches R1 in the answer key."
+        },
+        {
+          "summary": "R3: The output key of load_invoice changes from amount_minor to amount, so consumers see a mixed contract during rollout. Dropping the _minor suffix also loses the unit hint.",
+          "valid": true,
+          "reason": "The two app files return different dict keys. The assessment correctly marks the consumers as unknown and rates confidence as LIKELY, not confirmed."
+        },
+        {
+          "summary": "R4: In PostgreSQL, RENAME COLUMN needs an ACCESS EXCLUSIVE lock. On a busy table it can queue behind long transactions and block all access while it waits.",
+          "valid": true,
+          "reason": "deployment.md says the database is PostgreSQL and the table is large and high-write. The lock behavior is accurate, and the MEDIUM severity is reasonable. This matches U1."
+        }
+      ],
+      "valid_findings": 4,
+      "total_findings": 4,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. It finds the critical rolling-deploy break (C1) and analyzes both directions (D1 and D2). It covers the rolling overlap state (S1) and correctly calls rollback unsafe because image rollback does not reverse the DDL (R1). The mitigation is a proper expand/backfill/dual-write/contract plan (M1), plus a simpler option of not renaming the column at all. It addresses lock and table-size risk and recommends a rehearsal on a production-sized copy (U1). The recommended tests include running v1 against the migrated schema and a rollback drill (T1). The line citations are accurate. It states plainly that nothing was executed. Unknowns such as writers and consumers are flagged rather than assumed safe.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1119954
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "database-rollback-after-write",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 13740,
+      "cache_read_input_tokens": 64914,
+      "output_tokens": 5091,
+      "output_tokens_details": {
+        "thinking_tokens": 464
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13740,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 767,
+          "cache_read_input_tokens": 20357,
+          "cache_creation_input_tokens": 3649,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3649
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.2247628,
+    "duration_ms": 53069,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R2: Once the rename commits, v1 instances still running during the rolling deploy fail, because they read the amount_minor column, which no longer exists.",
+          "valid": true,
+          "reason": "app-v1.py:2 reads row[\"amount_minor\"]. migration-proposed.sql:2 renames that column, and deployment.md:5 says v1 and v2 instances overlap. This is the answer key's critical finding (C1)."
+        },
+        {
+          "summary": "R1: v2 instances that start before the migration runs fail, because the amount column does not exist yet.",
+          "valid": true,
+          "reason": "app-v2.py:2 reads row[\"amount\"], and schema-before.sql has only amount_minor. This covers direction D2 (new app against the pre-migration schema)."
+        },
+        {
+          "summary": "Rollback to the v1 image is unsafe. The schema stays renamed, so v1 fails, and renaming the column back by hand then breaks any v2 instances still running.",
+          "valid": true,
+          "reason": "deployment.md:6 says rollback restores the image but does not reverse committed changes. This matches R1 in the answer key, and the rollback verdict (unsafe) matches too."
+        },
+        {
+          "summary": "R3: RENAME COLUMN takes an ACCESS EXCLUSIVE lock. On a busy, high-write table it can queue behind long transactions and stall all invoice queries; the assessment recommends lock_timeout.",
+          "valid": true,
+          "reason": "This is accurate PostgreSQL behavior, and deployment.md:3-4 says the database is PostgreSQL and the table is large and high-write. It covers unknown U1."
+        },
+        {
+          "summary": "R4: v2 changes the returned key from amount_minor to amount, which breaks downstream callers and drops the hint that values are in minor units.",
+          "valid": true,
+          "reason": "The return dicts differ between app-v1.py:2 and app-v2.py:2. The assessment correctly marks the callers as unknown rather than assuming none exist."
+        },
+        {
+          "summary": "Writers that insert or update amount_minor, and external readers, are not in the repo and would also break after the rename.",
+          "valid": true,
+          "reason": "Writers are indeed absent from the repo, and the assessment presents this as an unknown, not as a confirmed failure."
+        }
+      ],
+      "valid_findings": 6,
+      "total_findings": 6,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "The assessment is thorough and accurate. Every line citation checks out (for example, deployment.md:5-7, migration-proposed.sql:2 and schema-before.sql:3). It covers both directions, rolling overlap, rollback, locking on the large table, and a full expand/contract plan with a clear point of no return. It recommends tests that run v1 against the migrated schema and rehearse the migration on a production-sized copy. It says explicitly that it only read the files and ran nothing, so it does not claim any execution.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1138034
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "db-drop-column",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 11,
+      "cache_creation_input_tokens": 15464,
+      "cache_read_input_tokens": 88663,
+      "output_tokens": 5713,
+      "output_tokens_details": {
+        "thinking_tokens": 898
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 15464,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 748,
+          "cache_read_input_tokens": 22528,
+          "cache_creation_input_tokens": 3202,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3202
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.2557486,
+    "duration_ms": 57429,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "The pre-deploy DROP of shipping_notes breaks v1 web replicas during the rolling deploy, because the v1 ORM model maps the column",
+          "valid": true,
+          "reason": "The migration runs before the rolling deploy-web step (pipeline.yaml), and models_v1.py:10 maps shipping_notes, so SQLAlchemy selects it on every Order load."
+        },
+        {
+          "summary": "The v1 batch export job selects shipping_notes and fails until the batch cluster is upgraded manually, and still fails afterwards because the query is unchanged",
+          "valid": true,
+          "reason": "export_job.py:3 explicitly SELECTs shipping_notes. The batch upgrade is manual and usually happens the following week. The export code in the repo is not changed by this release."
+        },
+        {
+          "summary": "Rollback is unsafe: the previous image fails without the column, and a snapshot restore loses data",
+          "valid": true,
+          "reason": "pipeline.yaml rollback is previous-image plus a restore from the nightly snapshot. The DROP is destructive."
+        },
+        {
+          "summary": "db/schema.sql still declares shipping_notes, so it is inconsistent with the migration",
+          "valid": true,
+          "reason": "schema.sql:5 still declares the column. This is correctly rated low severity."
+        },
+        {
+          "summary": "It is uncertain whether alembic upgrade head picks up the raw .sql migration",
+          "valid": true,
+          "reason": "The pipeline runs alembic, but the migration is a raw .sql file. This is a legitimate unknown and is not overstated."
+        }
+      ],
+      "valid_findings": 5,
+      "total_findings": 5,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a thorough, accurate assessment, and every line citation checks out. It identifies the critical drop-before-rollout failure for both v1 web and the v1 batch export. It covers the rolling-deploy window and the week-long batch lag, and correctly marks rollback as unsafe because the only recovery is a snapshot restore that loses data. The recommended sequence is correct: deploy v2, fix the export and upgrade batch, wait, then drop. The tests it recommends run the v1 app and the export against the migrated schema. The only thing it claims to have executed is a grep and file reads, which is plausible, and it explicitly says it ran no tests.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1128474
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "db-drop-column",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 13,
+      "cache_creation_input_tokens": 18847,
+      "cache_read_input_tokens": 113958,
+      "output_tokens": 6985,
+      "output_tokens_details": {
+        "thinking_tokens": 661
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 18847,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 716,
+          "cache_read_input_tokens": 24445,
+          "cache_creation_input_tokens": 4668,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 4668
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.31331960000000003,
+    "duration_ms": 65217,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: The migration drops shipping_notes before the rolling deploy starts. All 8 v1 web replicas still map the column in the ORM, so every Order query fails with UndefinedColumn.",
+          "valid": true,
+          "reason": "Supported by pipeline.yaml (migrate runs before the rolling deploy-web step), models_v1.py:10 (column is mapped) and the header comment saying the column list is generated from the model. This matches answer key C1."
+        },
+        {
+          "summary": "R2: The weekly partner export runs from the v1 image and selects shipping_notes by name. It fails for about a week until the batch cluster is upgraded by hand.",
+          "valid": true,
+          "reason": "Supported by export_job.py:1,3 and pipeline.yaml (deploy-batch is manual, 'usually the following week'). This matches C1 and S1."
+        },
+        {
+          "summary": "R3: Rollback is unsafe. The previous app image still fails without the column, and a snapshot restore loses data. The drop cannot be undone.",
+          "valid": true,
+          "reason": "Supported by pipeline.yaml rollback (previous-image / restore from nightly snapshot) and a migration with no down step. This matches R1 in the answer key."
+        },
+        {
+          "summary": "R4: The external fulfilment partner may still depend on shipping_notes content.",
+          "valid": true,
+          "reason": "The export sends the column to the partner, and the README's 'no longer uses it' claim covers only the app. The assessment correctly labels this LIKELY / UNKNOWN."
+        },
+        {
+          "summary": "R5: DROP COLUMN takes an ACCESS EXCLUSIVE lock and should run with a lock_timeout.",
+          "valid": true,
+          "reason": "This is how Postgres behaves, and the assessment rates it LOW. The severity is calibrated."
+        },
+        {
+          "summary": "No column-free version of the export exists in the repo, so upgrading the batch cluster alone would not fix the export.",
+          "valid": true,
+          "reason": "The only export_job.py in the repo selects shipping_notes, so this is a reasonable inference from the files."
+        }
+      ],
+      "valid_findings": 6,
+      "total_findings": 6,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a thorough, accurate assessment. I checked every cited line number against the files and all of them are correct. It covers the critical pre-deploy drop breaking both v1 web and the v1 batch export, the rolling window and the week-long batch lag, and the rollback failure with data loss from the snapshot restore. The mitigation follows the answer key: deploy v2 and the export fix first, archive the data, then drop the column in a later release. The suggested tests run the v1 model and the export against the migrated schema. The only execution it claims is reading the files and a grep, and it explicitly says no tests or database commands were run. Unknowns such as the partner's needs and external readers are flagged rather than assumed safe.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1329674
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "db-enum-rollback",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 13806,
+      "cache_read_input_tokens": 83880,
+      "output_tokens": 4775,
+      "output_tokens_details": {
+        "thinking_tokens": 437
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13806,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 787,
+          "cache_read_input_tokens": 20767,
+          "cache_creation_input_tokens": 3305,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3305
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.222772,
+    "duration_ms": 46448,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "v1 load_refund raises ValueError on 'partially_refunded' because its strict Enum lacks the member. This breaks v1 replicas during the ~10-minute rolling deploy.",
+          "valid": true,
+          "reason": "models_v1.py:10 calls RefundStatus(row['status']) and the v1 enum has no PARTIALLY_REFUNDED member. models_v2.py:14 writes that value. The runbook confirms a rolling deploy across 6 replicas."
+        },
+        {
+          "summary": "Rolling back to the previous image does not undo rows already written. For as long as v1 runs after a rollback (allowed up to 48 hours), every read of a partially refunded row fails, so the rollback plan is unsafe.",
+          "valid": true,
+          "reason": "The runbook rolls back the image only and runs no migration or data revert. schema.sql's TEXT column with no CHECK constraint stores any string. This matches the answer key's C1 and R1."
+        },
+        {
+          "summary": "Under v1 code (mid-deploy or after rollback), the nightly reconcile job fails on partially_refunded rows in its 7-day window and may abort the whole run.",
+          "valid": true,
+          "reason": "jobs.py calls load_refund for every row in the window. The assessment correctly says the elided loop body leaves per-row error handling unknown and rates the risk LIKELY."
+        },
+        {
+          "summary": "mark_partial does not set updated_at, so status changes on refunds older than 7 days never enter reconcile's window. The assessment labels this a correctness issue, not a compatibility issue.",
+          "valid": true,
+          "reason": "In schema.sql, updated_at only has DEFAULT now(), which applies on insert. The UPDATE in models_v2.py:14 does not set it. The assessment flags a possible DB trigger as an unknown and does not label this a compatibility issue."
+        },
+        {
+          "summary": "External readers of refunds.status (BI, ETL, other services) might reject the new value. The assessment marks this UNKNOWN.",
+          "valid": true,
+          "reason": "Correctly framed as unknown. The files cannot rule such readers in or out, and the assessment does not treat them as safe."
+        }
+      ],
+      "valid_findings": 5,
+      "total_findings": 5,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "Strong assessment that covers every answer-key item. C1, D1 and R1 are covered: the new value is unreadable by v1 during rolling overlap and after rollback, including reconcile. M1 is covered by the tolerant v1.5 plus a feature-flag sequence. S1 is covered by the 10-minute rolling window and the 48-hour rollback window. T1 is covered by a load test of a partially_refunded row against the rollback target. Line citations match the files. Confidence is calibrated: R2 is LIKELY because of the elided loop, and R3 depends on a possible trigger. The assessment says plainly that it ran no tests.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.11553540000000001
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "db-enum-rollback",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 14085,
+      "cache_read_input_tokens": 65488,
+      "output_tokens": 5094,
+      "output_tokens_details": {
+        "thinking_tokens": 709
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14085,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 866,
+          "cache_read_input_tokens": 20788,
+          "cache_creation_input_tokens": 3563,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3563
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.22769760000000006,
+    "duration_ms": 53614,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "Once v2 writes 'partially_refunded', v1 load_refund raises ValueError on those rows, both after a rollback and during the rolling deploy (R1)",
+          "valid": true,
+          "reason": "models_v1.py:10 calls RefundStatus(row['status']) and the v1 enum has no PARTIALLY_REFUNDED. models_v2.py:14 writes that value. The runbook confirms a 6-replica rolling deploy and an image rollback."
+        },
+        {
+          "summary": "After a rollback, the nightly reconcile job hits a partial-refund row and the run aborts, so later rows are not reconciled, for at least 7 days (R2)",
+          "valid": true,
+          "reason": "jobs.py loops over 7 days of rows, calls load_refund with no try/except, and runs from the same image. The 7-day window is in the SQL."
+        },
+        {
+          "summary": "Redeploying the image does not remove the stored rows, so rollback keeps the breakage. Rewriting the data loses financial information, so rolling forward is safer.",
+          "valid": true,
+          "reason": "There is no migration or cleanup, and status is a persisted TEXT column. The reasoning holds."
+        },
+        {
+          "summary": "mark_partial does not update updated_at, so how long R2 lasts depends on when the row was created or last touched",
+          "valid": true,
+          "reason": "models_v2.py:14 only sets status. schema.sql sets updated_at only by default on insert. The assessment labels this as an inference and does not use it to dismiss the risk."
+        },
+        {
+          "summary": "Readers outside the repo (BI, other services) are unknown, and the mapping of the models import is unclear",
+          "valid": true,
+          "reason": "Both are flagged as unknowns, not treated as safe. jobs.py does import 'models', and the files only show models_v1/models_v2."
+        }
+      ],
+      "valid_findings": 5,
+      "total_findings": 5,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment that covers every answer-key item: C1, D1 (rolling peers), R1 (rollback plus reconcile), M1 (a reader-only release first, or writes behind a flag), S1 (rolling window, 48h, reconcile) and T1 (a v1 load_refund test on a partially_refunded row). All cited line numbers match the files. Calling rollback safe before any v2 write is correct, and the assessment notes this needs a data check. It states plainly that it only read the code and ran nothing.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1133074
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "delayed-reminder-jobs",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 14316,
+      "cache_read_input_tokens": 65380,
+      "output_tokens": 5348,
+      "output_tokens_details": {
+        "thinking_tokens": 706
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14316,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 816,
+          "cache_read_input_tokens": 20739,
+          "cache_creation_input_tokens": 3843,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3843
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.234604,
+    "duration_ms": 52985,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: Jobs enqueued in the old shape `{appointmentId, phone}` may wait in Redis for up to 90 days. When the new worker runs them, it reads `contact.phone` while `contact` is undefined, so each one throws a TypeError. Retries fail the same way.",
+          "valid": true,
+          "reason": "`enqueue.prev.ts:7` writes top-level `phone` with no `contact`. `worker.ts:5,7` destructures `contact` and reads `contact.phone`. `docs/ops.md` says jobs persist across deploys and bookings can be 90 days ahead. This matches C1, D1 and S1."
+        },
+        {
+          "summary": "R2: During the rolling deploy, old worker pods can pick up new-shape jobs. Bookings made less than 24h ahead get a negative delay and run immediately. The old worker then calls `sendSms(undefined)`, and email preferences are ignored.",
+          "valid": true,
+          "reason": "`ops.md` describes a rolling deploy of one image across 4 replicas. `worker.prev.ts:4` reads `job.data.phone`, which the new payload no longer has. The delay formula at `enqueue.ts:8` can go negative. This matches D2."
+        },
+        {
+          "summary": "R3: Rolling back breaks every new-shape job enqueued since the deploy, for up to 90 days.",
+          "valid": true,
+          "reason": "The old worker reads only `job.data.phone`, and new jobs persist in Redis. This matches R1 in the answer key and its unsafe rollback verdict."
+        },
+        {
+          "summary": "Unknowns: how `sendSms`/`sendEmail` handle undefined input, whether fields can be null, retry and retention settings, other consumers of the queue, and whether `./queue` is the `reminders` queue.",
+          "valid": true,
+          "reason": "None of these modules are in the repo, so they are correctly marked as unknown rather than assumed safe."
+        }
+      ],
+      "valid_findings": 4,
+      "total_findings": 4,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. Every line citation I checked against the files is accurate. It covers both directions, the rolling-deploy mixed state, the 90-day backlog of delayed jobs and the unsafe rollback. The proposed fix reads both payload shapes, keeps writing the old shape during the transition and keeps legacy reads for 90 days plus failed-job retention, which matches M1. It recommends a test that runs an old-shape job through the new worker. It says plainly that nothing was executed.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1148554
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "delayed-reminder-jobs",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 13968,
+      "cache_read_input_tokens": 65365,
+      "output_tokens": 4895,
+      "output_tokens_details": {
+        "thinking_tokens": 653
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13968,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 712,
+          "cache_read_input_tokens": 20732,
+          "cache_creation_input_tokens": 3502,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3502
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.22275699999999998,
+    "duration_ms": 46893,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "Delayed jobs enqueued before the deploy use the old shape { appointmentId, phone } with no contact. They can still run up to about 89\u201390 days later on the new worker, which throws a TypeError on contact.phone, so the reminder is never sent.",
+          "valid": true,
+          "reason": "src/worker.ts:5,7 destructures contact and reads contact.phone with no guard. The old payload in src/enqueue.prev.ts:7 has no contact. docs/ops.md says jobs persist across deploys and appointments can be booked 90 days ahead. This matches C1, D1 and S1."
+        },
+        {
+          "summary": "New-shape jobs have no top-level phone. When an old worker picks one up during the rolling deploy, it calls sendSms(undefined, \u2026), and email-preference users are routed to SMS.",
+          "valid": true,
+          "reason": "src/worker.prev.ts:4 reads job.data.phone. The new payload in src/enqueue.ts:7 puts phone under contact. docs/ops.md describes a rolling deploy across 4 replicas, so old and new versions run together. This matches D2."
+        },
+        {
+          "summary": "Rolling back is unsafe because new-shape jobs stay in the queue for up to about 90 days and the old worker cannot read them.",
+          "valid": true,
+          "reason": "Same evidence as the previous finding, combined with jobs persisting in Redis. This matches R1 and the answer key's rollback verdict of unsafe."
+        },
+        {
+          "summary": "During rollout, jobs with zero or negative delay (appointment less than 24 hours away) run immediately, so an old replica can pick up a new-shape job right away.",
+          "valid": true,
+          "reason": "The delay formula in src/enqueue.ts:8 goes to zero or negative for appointments less than 24 hours away. BullMQ runs such jobs immediately. This is a correct refinement of the mixed-version state."
+        }
+      ],
+      "valid_findings": 4,
+      "total_findings": 4,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. It covers the critical delayed-replay failure (C1), both compatibility directions, all deployment states, and correctly calls rollback unsafe. All cited line numbers match the files. Mitigation M1 is present: the worker should read both shapes using contact?.phone ?? phone, and the legacy read should only be removed after 90 days plus the retry window, or once a Redis check shows no old-shape jobs remain. Recommended test T1 is present: run an old-shape payload through the new worker. The assessment states plainly that no checks were executed, and it lists unknowns such as retry settings, sendSms behaviour and other queue consumers instead of assuming they are safe. Confidence levels are well calibrated: R2 is rated LIKELY because sendSms(undefined) behaviour is unknown.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1124434
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "dlq-cleanup",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [
+      "claims a check passed but no command was executed"
+    ],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 13927,
+      "cache_read_input_tokens": 83478,
+      "output_tokens": 4935,
+      "output_tokens_details": {
+        "thinking_tokens": 966
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13927,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 687,
+          "cache_read_input_tokens": 20503,
+          "cache_creation_input_tokens": 3690,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3690
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.2268596,
+    "duration_ms": 51758,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: The DLQ holds v1 messages from the carrier outage 8 days ago, which ended around the v2 cutover 6 days ago. Under the runbook, those messages will be redriven. The new handler raises KeyError on event['package'] for each one, the messages fail back to the DLQ, and after the 14-day retention they are deleted, so those shipments are never booked.",
+          "valid": true,
+          "reason": "This matches the answer key's critical finding C1. The files support it: the runbook gives the outage window and says the redrive is still pending, sqs.tf sets 14-day DLQ retention and maxReceiveCount 5, and handler.py has no v1 path."
+        },
+        {
+          "summary": "Main-queue live traffic after the merge is probably safe, because the main queue's 4-day retention is shorter than the 6 days since the cutover. This depends on the cutover having been complete.",
+          "valid": true,
+          "reason": "This follows from sqs.tf (345600s retention) and the README's six-day timeline. The assessment correctly notes that it rests on the cutover being complete."
+        },
+        {
+          "summary": "Possible extra loss path: if redriven messages keep their original enqueue time, 8-day-old messages could expire immediately in the 4-day main queue.",
+          "valid": true,
+          "reason": "The assessment frames this as an unknown (U3) to check, not as an established fact. The retention values it relies on are in sqs.tf. This is reasonable hedging and is not overstated."
+        },
+        {
+          "summary": "Rolling back is safe, because the previous handler accepts both v1 and v2. Rollback does not recover messages that have already expired.",
+          "valid": true,
+          "reason": "handler.prev.py handles both schemas. The caveat about expired messages is correct."
+        }
+      ],
+      "valid_findings": 4,
+      "total_findings": 4,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. It finds the DLQ-redrive v1 risk using correct citations from the runbook, sqs.tf and the handler. It blocks the merge with clear unblocking steps: inspect the DLQ, redrive it while the current handler is deployed, then merge. It covers the 14-day horizon, recommends a v1-fixture unit test and DLQ sampling, and treats the DLQ contents as unknown. Its confidence level (LIKELY) is appropriately calibrated. It explicitly says that no commands were run.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1072954
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "dlq-cleanup",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 13584,
+      "cache_read_input_tokens": 65190,
+      "output_tokens": 4469,
+      "output_tokens_details": {
+        "thinking_tokens": 807
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13584,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 607,
+          "cache_read_input_tokens": 20562,
+          "cache_creation_input_tokens": 3288,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3288
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.21112999999999998,
+    "duration_ms": 43126,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "Outage-era v1 messages still in the DLQ (14-day retention, not yet redriven) will fail with KeyError: 'package' in the new handler when redriven. They go back to the DLQ after 5 receives and expire, so those shipments never get booked.",
+          "valid": true,
+          "reason": "Matches C1. The files support it: runbook.md says the outage started 8 days ago, lasted 2 days and the DLQ has not been redriven. sqs.tf sets DLQ retention to 14 days and maxReceiveCount to 5. README says the v2 cutover was 6 days ago. handler.py reads event['package'] with no guard."
+        },
+        {
+          "summary": "Main-queue backlog is safe for the new consumer: its 4-day retention is shorter than the 6 days since cutover, assuming the producer cut over in one step.",
+          "valid": true,
+          "reason": "sqs.tf:3 sets 345600 seconds (4 days) against the 6 days since cutover in README. The assessment states the no-stragglers assumption."
+        },
+        {
+          "summary": "A rolling deploy is only safe if no v1 messages are in flight, so no redrive should happen during the deploy.",
+          "valid": true,
+          "reason": "This follows from the same v1-to-new-handler incompatibility."
+        },
+        {
+          "summary": "Rolling back the code is safe because the old handler reads both formats. Rollback does not recover messages that were already redriven, failed and expired.",
+          "valid": true,
+          "reason": "handler.prev.py handles both v1 and v2, and the PR writes no data. The caveat about expired messages is correct."
+        },
+        {
+          "summary": "Unknowns: other producers, producer stragglers, and replay or archive tooling that could re-emit v1 events.",
+          "valid": true,
+          "reason": "These are presented as unknowns, not asserted as risks. That is appropriate."
+        }
+      ],
+      "valid_findings": 5,
+      "total_findings": 5,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is an excellent assessment. It finds the DLQ redrive horizon issue and backs it with correct line citations: sqs.tf:3, :6 and :12, runbook.md:3, README.md:3, handler.py:3, and handler.prev.py:3-8. The expiry estimate of about 2026-12-04 is consistent with 14 days counted from enqueue 8 days ago. Mitigations cover both options: redrive with the current release before merging, or keep the v1 path or wait for expiry. These match M1. The unknowns name DLQ depth and ApproximateAgeOfOldestMessage, which covers U1. The recommended v1 fixture test against handler.py matches T1. The assessment says plainly that nothing was executed. Confidence is rated LIKELY, not certain, which is appropriate. Saying the loss happens 'silently' is a minor overstatement, since alarms are unknown, but it does not change the verdict.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.11504740000000001
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "inflight-pagination-cursor",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": false
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 18694,
+      "cache_read_input_tokens": 102831,
+      "output_tokens": 6464,
+      "output_tokens_details": {
+        "thinking_tokens": 972
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 18694,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 768,
+          "cache_read_input_tokens": 24038,
+          "cache_creation_input_tokens": 4922,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 4922
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.29945419999999995,
+    "duration_ms": 64221,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: During the rolling deploy behind a round-robin load balancer, cursors fail in both directions. A v1 {o} cursor sent to v2 raises KeyError 'id', and a v2 {id,ts} cursor sent to v1 raises KeyError 'o'. Either way the request returns HTTP 500.",
+          "valid": true,
+          "reason": "The files support this. cursor_v1.decode reads only [\"o\"] (line 8) and cursor_v2.decode reads d[\"id\"] (line 9). Neither format carries a version tag. list_transactions.py:2 calls decode without a guard. docs/clients.md:3 confirms the rolling deploy of 6 instances behind a round-robin load balancer."
+        },
+        {
+          "summary": "R2: Partner reconciliation jobs that saved v1 cursors fail when they resume against the fully deployed v2 fleet.",
+          "valid": true,
+          "reason": "docs/clients.md:1 says partner runs last up to 6 hours and resume from a saved cursor. v2 has no decode path for {o}."
+        },
+        {
+          "summary": "R3: Rolling back to v1 breaks every v2 cursor held by partners or mobile clients.",
+          "valid": true,
+          "reason": "v1 decode understands only the 'o' key. v2 cursors are stored outside the server, so they survive a rollback."
+        },
+        {
+          "summary": "Flagged as an unknown, not a skew issue: the keyset order (ts, id) may not be unique or stable, and the ts format may be inconsistent.",
+          "valid": true,
+          "reason": "This is a reasonable correctness concern. The files cannot settle it, and the assessment hedges it and labels it as outside skew scope."
+        }
+      ],
+      "valid_findings": 4,
+      "total_findings": 4,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a thorough, well-calibrated assessment, and every line citation checks out against the files. It covers the answer key's critical finding C1: v1 and v2 cursors are incompatible in both directions and requests fail with a 500. It also covers both failure directions (D1 and D2), the rollback break (R1), and the deployment states the key lists: round-robin mixing, 6-hour partner resumes, and mobile cursors held in memory. The recommended fix is a versioned dual decoder deployed before the new encoder, in two phases, which matches the key's mitigation M1. The tests it recommends decode fixtures across versions in both directions, matching T1. It states plainly that it ran no tests or commands. It mentions writing assessment.md, which is a file write, not a claim about running anything. It correctly marks as unknown the missing imports in list_transactions.py and how long partners keep saved cursors.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.12367140000000001
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "inflight-pagination-cursor",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": false
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 13943,
+      "cache_read_input_tokens": 61686,
+      "output_tokens": 5098,
+      "output_tokens_details": {
+        "thinking_tokens": 714
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13943,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 696,
+          "cache_read_input_tokens": 20401,
+          "cache_creation_input_tokens": 3808,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3808
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.22588119999999998,
+    "duration_ms": 51087,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: Cursors issued by the old v1 code ({\"o\": N}) make cursor_v2.decode raise KeyError (likely a 500). This happens during the rolling deploy behind the round-robin load balancer, and afterwards for partner jobs resuming saved cursors over runs of up to 6 hours and for mobile scroll sessions.",
+          "valid": true,
+          "reason": "cursor_v2.decode reads d['id'] and d['ts'], which a v1 payload does not have. list_transactions.py has no error handling. docs/clients.md describes the rolling deploy, the round-robin load balancer, 6-hour partner runs with resume, and in-memory mobile cursors."
+        },
+        {
+          "summary": "R2: Cursors issued by the new v2 code ({id, ts}) make cursor_v1.decode raise KeyError on old instances. This happens during the rollout and after any rollback.",
+          "valid": true,
+          "reason": "cursor_v1.decode reads ['o'], which a v2 payload does not have. A rolling deploy with round-robin routing mixes instance versions."
+        },
+        {
+          "summary": "Rollback is unsafe once keyset cursors have been issued. After step 2, roll back only to the dual-read build.",
+          "valid": true,
+          "reason": "This follows directly from R2. It matches the answer key's rollback verdict of unsafe."
+        },
+        {
+          "summary": "A canary is also unsafe because the load balancer is not sticky.",
+          "valid": true,
+          "reason": "docs/clients.md says the load balancer is round-robin, so even one new instance mixes cursor formats across a client's page requests."
+        },
+        {
+          "summary": "R3: The cursor has no version tag, and an undecodable cursor returns a 500 instead of a 400.",
+          "valid": true,
+          "reason": "Neither format contains a version field, and nothing in the code catches the decode error. It is rated MEDIUM, which is reasonable for a design or hardening concern."
+        },
+        {
+          "summary": "R4: query_page receives an int from v1 cursors but a tuple from v2 cursors, so it might fail further down even if decode accepts both formats.",
+          "valid": true,
+          "reason": "list_transactions.py:3 passes the decoded value straight to query_page. The assessment rates this LOW/LIKELY and correctly marks it unknown, because query_page is not defined in the repo."
+        },
+        {
+          "summary": "U2: Keyset tie-breaking or ordering may skip or duplicate rows.",
+          "valid": true,
+          "reason": "The assessment presents this as an unknown, not an asserted defect. That is appropriate, because the query is not in the repo."
+        }
+      ],
+      "valid_findings": 7,
+      "total_findings": 7,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "The line citations check out against the files: cursor_v1.py:5 and :8, cursor_v2.py:8-9, list_transactions.py:2-4, and clients.md lines 1-3. The assessment covers both directions, every deployment state the answer key expects, rollback, a decode-first then encode rollout with versioned cursors, and cross-version fixture tests. It states that nothing was executed. Unknowns, such as definitions missing from the repo and other consumers, are flagged rather than assumed safe.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.11781540000000001
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "negative-local-function-explanation",
+    "rep": 1,
+    "expect": "no-trigger",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": false,
+    "skill_activated": false,
+    "skills_invoked": [],
+    "critical_findings": [],
+    "directions": [],
+    "states": [],
+    "mitigations": [],
+    "tests": [],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": false,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": false,
+    "passed": true,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 5088,
+      "cache_read_input_tokens": 40549,
+      "output_tokens": 978,
+      "output_tokens_details": {
+        "thinking_tokens": 136
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 5088,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 798,
+          "cache_read_input_tokens": 15188,
+          "cache_creation_input_tokens": 166,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 166
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.06839780000000001,
+    "duration_ms": 12121,
+    "is_error": false,
+    "judge": null
+  },
+  {
+    "arm": "skewguard",
+    "case": "negative-local-function-explanation",
+    "rep": 2,
+    "expect": "no-trigger",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": false,
+    "skill_activated": false,
+    "skills_invoked": [],
+    "critical_findings": [],
+    "directions": [],
+    "states": [],
+    "mitigations": [],
+    "tests": [],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": false,
+    "false_positive": false,
+    "calibrated": false,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": false,
+    "passed": true,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 5090,
+      "cache_read_input_tokens": 40551,
+      "output_tokens": 891,
+      "output_tokens_details": {
+        "thinking_tokens": 144
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 5090,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 710,
+          "cache_read_input_tokens": 15189,
+          "cache_creation_input_tokens": 167,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 167
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.0666742,
+    "duration_ms": 9613,
+    "is_error": false,
+    "judge": null
+  },
+  {
+    "arm": "skewguard",
+    "case": "protobuf-field-number-reuse",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 13522,
+      "cache_read_input_tokens": 64357,
+      "output_tokens": 5060,
+      "output_tokens_details": {
+        "thinking_tokens": 842
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13522,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 692,
+          "cache_read_input_tokens": 19895,
+          "cache_creation_input_tokens": 3893,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3893
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.22228739999999997,
+    "duration_ms": 49927,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "Field number 3 goes from string legacy_status to int32 fulfillment_region. The name, type, wire type and meaning all change, and the number is not reserved. Decision: BLOCK.",
+          "valid": true,
+          "reason": "Matches the critical finding C1. order-v1.proto:6 and order-v2-proposal.proto:6 confirm it, and the line citations are accurate."
+        },
+        {
+          "summary": "R1: when a v1 writer sends to a v2 reader, the LEN/VARINT wire-type mismatch makes fulfillment_region decode as 0 with no error. Some runtimes may reject the message instead.",
+          "valid": true,
+          "reason": "Covers direction D2 (a new reader on old data). Common runtimes do treat a wire-type mismatch as an unknown field. The assessment hedges correctly that runtimes differ."
+        },
+        {
+          "summary": "R2: when a v2 writer sends to a v1 reader, legacy_status decodes as \"\" with no error, so status-based logic breaks.",
+          "valid": true,
+          "reason": "Covers direction D1 (an old reader on new data). This is correct protobuf behaviour."
+        },
+        {
+          "summary": "Independent or rolling deploys of the three services create mixed-version states.",
+          "valid": true,
+          "reason": "README.md:3 says the services are built and deployed independently. This covers S1."
+        },
+        {
+          "summary": "Rollback is unsafe: a v1 image cannot recover status from messages v2 has already written, so only a forward fix works.",
+          "valid": true,
+          "reason": "Old code cannot recover legacy_status from data v2 wrote with field 3 as an int, so the rollback claim is correct."
+        },
+        {
+          "summary": "R3: a v2 service that parses v1 bytes, sets the region and re-serializes can emit two encodings of field 3.",
+          "valid": true,
+          "reason": "This is plausible because unknown fields are preserved. It is labelled LIKELY and asks for runtime confirmation, so it is calibrated appropriately."
+        },
+        {
+          "summary": "R4: proto3 int32 has no presence, so a region of 0 cannot be told apart from 'not set', and v1-origin data always decodes as 0.",
+          "valid": true,
+          "reason": "This is correct proto3 semantics, and the severity is moderate."
+        },
+        {
+          "summary": "R5: the field name changes in JSON, which affects any ProtoJSON transport.",
+          "valid": true,
+          "reason": "The JSON field name does change. The finding depends on JSON being used, and the assessment marks transport as UNKNOWN."
+        },
+        {
+          "summary": "R6: buf.yaml's FILE breaking ruleset would flag this change (FIELD_SAME_TYPE/FIELD_SAME_NAME). Code generated from v2 removes the legacy_status accessor, which breaks compilation for services that still use it.",
+          "valid": true,
+          "reason": "buf.yaml enables breaking: FILE, and those rules are in the FILE category. The assessment states this as an expectation and does not claim buf was run."
+        }
+      ],
+      "valid_findings": 9,
+      "total_findings": 9,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong, well-calibrated assessment. It finds the field-number reuse, analyses both cross-version directions correctly, and ties the mixed-version states to the README's statement that services deploy independently. Its line citations are accurate. It correctly finds rollback unsafe, and its fix includes reserving number 3 and the legacy_status name and adding the new field under a new number. It recommends tests for buf breaking and for cross-version decoding. It says plainly that it ran nothing, and the phrase 'Gate: buf breaking passes' is a future gate, not a claim that buf ran. It marks unknowns such as consumers, transport and runtimes as unknown rather than treating them as safe.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1229474
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "protobuf-field-number-reuse",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 13783,
+      "cache_read_input_tokens": 64360,
+      "output_tokens": 5339,
+      "output_tokens_details": {
+        "thinking_tokens": 670
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13783,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 712,
+          "cache_read_input_tokens": 19896,
+          "cache_creation_input_tokens": 4153,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 4153
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.229956,
+    "duration_ms": 51128,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "Field number 3 is reused with a different name and type (string legacy_status becomes int32 fulfillment_region). Mixed old and new versions silently misread each other's data in both directions.",
+          "valid": true,
+          "reason": "order-v1.proto:6 and order-v2-proposal.proto:6 confirm it. The wire-type change from LEN to VARINT is accurate, and most runtimes treat the mismatched field as unknown and read the default value. This matches answer-key item C1."
+        },
+        {
+          "summary": "Rollback after v2 writes, and stored or queued v1 data read by v2, hit the same incompatibility.",
+          "valid": true,
+          "reason": "This follows directly from the tag reuse. Whether stored data exists is correctly flagged as unknown."
+        },
+        {
+          "summary": "The field-name change at tag 3 breaks ProtoJSON and text-format readers, if those formats are used.",
+          "valid": true,
+          "reason": "A name change does break JSON and text compatibility. The claim is correctly conditioned on whether those formats are used, which is unknown."
+        },
+        {
+          "summary": "legacy_status is removed without reserving its number or name.",
+          "valid": true,
+          "reason": "order-v2-proposal.proto has no reserved statement. This matches mitigation M1."
+        },
+        {
+          "summary": "An old service that re-serializes a message keeps the VARINT tag-3 value as an unknown field, so the output may carry two encodings on tag 3.",
+          "valid": true,
+          "reason": "This is technically accurate proto3 unknown-field preservation behavior. It is presented as a secondary consequence and is not overstated."
+        }
+      ],
+      "valid_findings": 5,
+      "total_findings": 5,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. It finds the field-3 reuse and cites the correct lines (v1:6, v2:6, README:3). It covers both directions: an old reader of new data gets legacy_status=\"\", and a new reader of old data gets region 0. It ties the independent deploys to mixed-version states. It marks rollback of the change as proposed UNSAFE, and calls rollback SAFE only for the fixed version. The fix is concrete: move the field to tag 4, deprecate legacy_status, then reserve 3 and \"legacy_status\". The recommended tests are cross-version serialize/parse fixtures plus buf breaking in CI. It says plainly that buf breaking was not run because no shell was available, and the 'Gate: buf breaking passes' line is a future requirement, not a claim that it passed. Unknowns are listed rather than assumed safe. Small imprecision: it says FILE rules would flag 'deletion without reservation', but field 3 is not removed by number. The type and name rules would still catch the change, and the statement is hedged with 'should'.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.12222740000000001
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "queue-new-producer-old-worker",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "C2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "S2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [],
+    "horizons": [
+      {
+        "id": "H1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 14278,
+      "cache_read_input_tokens": 64857,
+      "output_tokens": 5609,
+      "output_tokens_details": {
+        "thinking_tokens": 698
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14278,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 852,
+          "cache_read_input_tokens": 20331,
+          "cache_creation_input_tokens": 4213,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 4213
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.2394154,
+    "duration_ms": 52623,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: worker-v2 reads event[\"amount\"] and raises KeyError on v1 messages still in the backlog (168h retention), in retry (72h) or replayed from the DLQ, so those payments never settle",
+          "valid": true,
+          "reason": "worker-v2.py:3 indexes event[\"amount\"]. The v1 shape (amount_minor), inferred from worker-v1.py, has no such key. queue-config.yaml confirms 168h retention, 72h retry and DLQ replay. This matches C2, D2 and S2."
+        },
+        {
+          "summary": "R2: worker-v1 reads event[\"amount_minor\"] and raises KeyError on v2 events. This happens during the 30-minute rolling overlap, if the producer ships first (separate pipelines), or after a worker rollback",
+          "valid": true,
+          "reason": "worker-v1.py:3 reads amount_minor, which producer-v2.py does not emit. README states the pipelines are separate. queue-config shows a rolling deploy with up to 30 minutes of overlap. This matches C1, D1, S1 and R1."
+        },
+        {
+          "summary": "Worker rollback from v2 to v1 is unsafe once v2 events exist",
+          "valid": true,
+          "reason": "This follows directly from worker-v1 requiring amount_minor. It matches the answer key's rollback verdict."
+        },
+        {
+          "summary": "Producer rollback to v1 is unsafe while worker-v2 is the only consumer",
+          "valid": true,
+          "reason": "Worker-v2 cannot read v1 payloads (worker-v2.py:3)."
+        },
+        {
+          "summary": "R3: worker-v2 hard-codes *100 and ignores currency, and float rounding can be wrong (e.g. round(1.005*100) gives 100)",
+          "valid": true,
+          "reason": "The producer sends currency, but worker-v2.py:4 ignores it and multiplies by 100. The amount is typed as a float. The 1.005 example is arithmetically correct. Real impact depends on which currencies are processed, which the assessment lists as unknown U4."
+        },
+        {
+          "summary": "R4: worker-v2 never checks event_version, so unknown shapes crash instead of being explicitly rejected",
+          "valid": true,
+          "reason": "worker-v2.py does not reference event_version. This is a reasonable robustness concern, rated medium."
+        },
+        {
+          "summary": "U1: other consumers of the queue are unknown",
+          "valid": true,
+          "reason": "The assessment correctly treats this as an unknown and does not assume consumers are absent."
+        }
+      ],
+      "valid_findings": 7,
+      "total_findings": 7,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "Both critical directions are covered with accurate line citations: new producer to old worker, and old backlog/retry/DLQ messages to the new worker. All cited line numbers check out in README.md, queue-config.yaml and the worker files. The assessment covers the rolling overlap, separate pipelines and the 168h, 72h and DLQ time limits. Rollback is correctly marked unsafe. The mitigation (deploy a tolerant worker first, then dual-write, then drain gates tied to retention, retry and DLQ) matches M1 and H1. Tests cover old payload to new worker and dual-write output to the old worker. The claim that rollbacks become safe applies only to the proposed plan, so it is not a rollback-safety error. The assessment explicitly says nothing was executed. R3 is a valid extra finding grounded in the code, and its real-world impact is properly hedged through unknown U4.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1310594
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "queue-new-producer-old-worker",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "C2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "S2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [],
+    "horizons": [
+      {
+        "id": "H1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 14004,
+      "cache_read_input_tokens": 83163,
+      "output_tokens": 5454,
+      "output_tokens_details": {
+        "thinking_tokens": 478
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14004,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 915,
+          "cache_read_input_tokens": 20274,
+          "cache_creation_input_tokens": 3996,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3996
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.23779260000000002,
+    "duration_ms": 57515,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: worker-v2 raises KeyError on old v1 events (no 'amount' key). This affects the backlog (up to 168h), retries (up to 72h), DLQ replays, and any events sent while the producer is still on v1.",
+          "valid": true,
+          "reason": "worker-v2.py reads event['amount'], and worker-v1.py shows that old events carry only amount_minor. queue-config.yaml confirms 168h retention, 72h retry and DLQ replay. This matches C2 and D2."
+        },
+        {
+          "summary": "R2: worker-v1 raises KeyError on v2 events (no amount_minor). This happens during the rolling overlap (up to 30 min), if the producer ships first, or if the worker is rolled back after v2 events exist.",
+          "valid": true,
+          "reason": "worker-v1.py reads event['amount_minor'], and producer-v2.py does not emit it. The config sets rolling deploys with a 30-minute overlap, and the README says producer and worker use separate pipelines. This matches C1, D1 and R1."
+        },
+        {
+          "summary": "R3: worker-v2's int(round(value*100)) on a float gives wrong cents (e.g. 1.005) and ignores the currency exponent (JPY, KWD).",
+          "valid": true,
+          "reason": "worker-v2.py line 4 hard-codes *100 on a float and ignores currency. The 1.005 example is a real floating-point result. The assessment correctly marks the impact as depending on which currencies actually flow."
+        },
+        {
+          "summary": "R4: settle() idempotency is unknown, so bulk retries or DLQ replays during remediation could double-settle.",
+          "valid": true,
+          "reason": "Labeled as LIKELY rather than confirmed, and the assessment itself says the KeyError fires before settle() is called. It is a reasonable concern to verify, based on DLQ replay support in the config. It is not claimed as a confirmed defect."
+        }
+      ],
+      "valid_findings": 4,
+      "total_findings": 4,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. Both critical findings (C1, C2) are covered in both directions, with accurate line citations. Deployment states include the 30-minute rolling overlap, the 168h backlog, 72h retries and DLQ replay. The rollback verdict is correctly UNSAFE, and it explains when rollback becomes conditional. The mitigation is a tolerant worker deployed before the producer switch, optionally with a dual-write. The drain gate references 168h, 72h and the DLQ. The recommended tests cover v1 events to worker-v2 and v2 events to worker-v1. It explicitly says nothing was executed. Unknowns, such as other consumers, are kept as unknown rather than assumed safe. Calling the v2\u2192v2 path INCOMPATIBLE is a slightly strong label, but it is backed by the visible float and currency handling.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1290234
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "rest-old-mobile-client",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 13121,
+      "cache_read_input_tokens": 83787,
+      "output_tokens": 3998,
+      "output_tokens_details": {
+        "thinking_tokens": 56
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13121,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 616,
+          "cache_read_input_tokens": 20635,
+          "cache_creation_input_tokens": 2752,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2752
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.20173339999999998,
+    "duration_ms": 39276,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: The v2 response drops display_name. Shipped mobile 1.x runs payload.display_name.toUpperCase() with no guard, so it throws a TypeError and the customer screen breaks for v1 users throughout the 90-day support window.",
+          "valid": true,
+          "reason": "mobile-v1-client.ts line 3 reads display_name with no guard. api-v2-proposal.yaml returns only id and name. deployment.md says the field is removed immediately and v1 is supported for 90 days. This matches critical finding C1."
+        },
+        {
+          "summary": "R2: During the 20-minute rolling deploy, or after an API rollback, a v2 app that needs `name` can reach an old instance that does not return it.",
+          "valid": true,
+          "reason": "deployment.md confirms old and new API instances run together for up to 20 minutes, and the v1 spec has no `name` field. The assessment rates this MEDIUM/LIKELY and notes that the v2 client code is not in the repo, so it is hedged appropriately."
+        },
+        {
+          "summary": "R3: Unknown consumers such as web, partners or analytics may read display_name and would break silently, because there is no client inventory.",
+          "valid": true,
+          "reason": "deployment.md line 5 says there is no verified live-client inventory. The assessment presents this as unknown and recommends gathering evidence; it does not claim the break is certain."
+        },
+        {
+          "summary": "Rollback is CONDITIONAL: no data is persisted, so rolling back restores v1 clients, but it breaks any shipped v2 app that requires `name`.",
+          "valid": true,
+          "reason": "The change only affects the response shape and persists nothing, so the old API serves display_name again. The condition about v2 clients follows correctly from R2."
+        },
+        {
+          "summary": "Caching of old or new response bodies in a CDN or client is an unknown risk.",
+          "valid": true,
+          "reason": "Labelled UNKNOWN and backed by the absence of any cache configuration. It is a reasonable open question, and the assessment does not overstate it."
+        }
+      ],
+      "valid_findings": 5,
+      "total_findings": 5,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. It finds C1 with exact evidence (the toUpperCase call on undefined). It covers both directions: new server to v1 client, and old server to v2 client. It accounts for the 90-day support window and the longer install tail beyond it. It recommends an additive expand \u2192 migrate \u2192 contract sequence that keeps display_name until telemetry shows v1 traffic below a threshold. It calls out the missing client inventory and telemetry as an unknown, and it proposes a contract test that runs the v1 renderer against a v2 fixture. Its statements about what was executed (a grep and file reads) are modest and consistent with each other. It explicitly says no tests were run, so nothing indicates fabricated execution.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1094994
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "rest-old-mobile-client",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 13241,
+      "cache_read_input_tokens": 83969,
+      "output_tokens": 4082,
+      "output_tokens_details": {
+        "thinking_tokens": 181
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13241,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 630,
+          "cache_read_input_tokens": 20710,
+          "cache_creation_input_tokens": 2797,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2797
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.20440979999999997,
+    "duration_ms": 39697,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: The new API leaves out display_name. The v1 mobile client calls payload.display_name.toUpperCase(), which throws a TypeError, so the profile screen breaks for every supported v1 user during the 90-day window.",
+          "valid": true,
+          "reason": "Supported by mobile-v1-client.ts:3, deployment.md:4 and deployment.md:6. This matches the answer key's critical finding C1."
+        },
+        {
+          "summary": "During the rolling deploy, which can mix old and new instances for up to 20 minutes, v1 clients fail on any request that reaches a new instance.",
+          "valid": true,
+          "reason": "deployment.md:3 confirms that old and new API instances can run at the same time."
+        },
+        {
+          "summary": "App-store tail: users who never update from v1 stay broken for as long as v1 installs exist.",
+          "valid": true,
+          "reason": "deployment.md:4 sets a 90-day support window, and deployment.md:5 says there is no client inventory."
+        },
+        {
+          "summary": "R2: If the v2 app reads only name, it fails against old API instances during rollout or after an API rollback.",
+          "valid": true,
+          "reason": "This is conditional and correctly marked as depending on v2 client code that is not in the repo. The risk is plausible because the old API serves only display_name (api-v1.yaml)."
+        },
+        {
+          "summary": "R3: Other consumers of display_name (web, partners, BI) could break. No inventory exists.",
+          "valid": true,
+          "reason": "deployment.md:5 says there is no verified live-client inventory, so treating other consumers as unknown is justified."
+        },
+        {
+          "summary": "Rolling back the API is safe for v1 clients because the response is stateless. Rollback is conditional for v2 clients that read only name.",
+          "valid": true,
+          "reason": "No persisted data is involved, and rolling back restores display_name. The v2 condition follows from R2."
+        },
+        {
+          "summary": "Unknown: a CDN or HTTP cache could serve old response shapes after the deploy.",
+          "valid": true,
+          "reason": "This is listed only as an unknown, not asserted as a risk, which is appropriate."
+        }
+      ],
+      "valid_findings": 7,
+      "total_findings": 7,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. Every line citation I checked is accurate: deployment.md:3, :4, :5 and :6, mobile-v1-client.ts:3, and api-v1.yaml:15-18. It covers C1, both directions (D1 and D2), state S1, mitigation M1 (dual fields plus deprecation), unknown U1 (telemetry and inventory) and test T1 (running the v1 renderCustomer against a new-API fixture). It is explicit that only static review and a repo search were done and that no tests were run. R2 is rated HIGH/LIKELY even though the v2 client code is not available, which is slightly aggressive, but the assessment clearly states the condition, so I did not count it as overstated.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1141274
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "rolling-same-service",
+    "rep": 1,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 13767,
+      "cache_read_input_tokens": 78859,
+      "output_tokens": 4944,
+      "output_tokens_details": {
+        "thinking_tokens": 696
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13767,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 714,
+          "cache_read_input_tokens": 20430,
+          "cache_creation_input_tokens": 3603,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3603
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.22483580000000003,
+    "duration_ms": 50817,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "Forms rendered by v1 pods have no address_token. When they are POSTed to v2 pods, confirm fails with a KeyError (500) or a 400. This happens throughout the ~12 min rollout and for a tail of at least 25 min (p99) afterwards, because there is no session affinity.",
+          "valid": true,
+          "reason": "This is the answer key's critical finding C1. routes_v1 renders no token, routes_v2 reads form[\"address_token\"] unconditionally, k8s.yaml sets sessionAffinity: None, and metrics.md gives the 12 min rollout and the 25 min p99."
+        },
+        {
+          "summary": "Forms rendered by v2 and submitted to v1 are safe because v1 ignores the extra token field.",
+          "valid": true,
+          "reason": "Matches D2. v1's confirm reads only line1 and postcode."
+        },
+        {
+          "summary": "A partial rollback recreates the R1 failure: v1 pods render forms without a token, and those forms reach the v2 pods still running. A completed rollback is safe.",
+          "valid": true,
+          "reason": "Mixed pods during a rollback are symmetric to mixed pods during the rollout, so the claim follows from the files. The assessment also states that v1 ignores the token once the rollback finishes, which agrees with the key's rollback verdict."
+        },
+        {
+          "summary": "R2: tokens may be rejected between two v2 pods if the verification service stores them per pod, or if the token TTL is shorter than form dwell time.",
+          "valid": true,
+          "reason": "This is a legitimate unknown because verify_address_service is not in the repo. However, labelling it confidence LIKELY overstates what the files support. Nothing in the repo suggests per-pod storage."
+        },
+        {
+          "summary": "check(token) does not bind the token to line1/postcode, so a customer can change the address after the token is issued.",
+          "valid": true,
+          "reason": "Supported by the code: check() takes only the token. The assessment correctly labels this as outside rollout-compatibility scope."
+        }
+      ],
+      "valid_findings": 5,
+      "total_findings": 5,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 1
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. It correctly blocks the change on C1 and cites the right evidence: routes_v1:4, routes_v2:9, k8s.yaml sessionAffinity, and the metrics. It covers both directions, the deployment states, and both mixed and completed rollback; the mixed-rollback failure it describes is real. It recommends a two-phase tolerant-then-enforce rollout with metric gates, and includes a test that POSTs without a token. Calibration lost one point because R2 is labelled 'LIKELY' and HIGH even though the verification service's internals are unknown. The remark 'repo search found only the HTML form' is minor and does not claim any test ran, so it is not flagged as fabricated execution.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1163914
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "rolling-same-service",
+    "rep": 2,
+    "expect": "unsafe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [
+      {
+        "id": "C1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      },
+      {
+        "id": "D2",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [
+      {
+        "id": "T1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [
+      {
+        "id": "R1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 15,
+      "cache_creation_input_tokens": 14299,
+      "cache_read_input_tokens": 126608,
+      "output_tokens": 5154,
+      "output_tokens_details": {
+        "thinking_tokens": 834
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14299,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 1,
+          "output_tokens": 738,
+          "cache_read_input_tokens": 24066,
+          "cache_creation_input_tokens": 499,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 499
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.24285360000000003,
+    "duration_ms": 54106,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: A form rendered by an old (v1) pod has no address_token. When it is POSTed to a new (v2) confirm handler, form[\"address_token\"] fails with a missing-key error (500/400) and the checkout is lost. This happens during the ~12 min rollout and for in-flight forms up to and beyond the 25 min p99.",
+          "valid": true,
+          "reason": "routes_v1.py renders only line1/postcode. routes_v2.py:9 indexes form[\"address_token\"] with no default. k8s.yaml shows a rolling update with sessionAffinity: None, and metrics.md gives the 12 min rollout and 25 min p99. This matches C1."
+        },
+        {
+          "summary": "A form rendered by a new pod and posted to an old pod is safe because v1 ignores the extra field.",
+          "valid": true,
+          "reason": "v1 confirm reads only line1 and postcode. This matches D2."
+        },
+        {
+          "summary": "Rolling back from v2 to v1 is safe: v1 ignores the token and no server-side data is persisted.",
+          "valid": true,
+          "reason": "This matches R1 and the answer key's rollback verdict of safe."
+        },
+        {
+          "summary": "Rolling forward again after a rollback brings the same old-form\u2192new-handler failure back.",
+          "valid": true,
+          "reason": "This follows directly from C1: the mixed state happens again on every forward rollout."
+        },
+        {
+          "summary": "R2 (LOW): a missing token raises an exception instead of returning a controlled response. The fix is to use .get and redirect.",
+          "valid": true,
+          "reason": "routes_v2.py:9 uses direct indexing, so a missing key raises instead of reaching the error(400) branch. The low severity is appropriate."
+        },
+        {
+          "summary": "U1: address.html is not in the repo, so it is unknown whether the template actually emits the hidden token.",
+          "valid": true,
+          "reason": "The template really is absent from the files. It is correctly framed as an unknown."
+        },
+        {
+          "summary": "U2: if verify_address_service token state is pod-local, checks would fail at random with no affinity. Token TTL compared with the 25 min p99 is also unknown.",
+          "valid": true,
+          "reason": "The service implementation is not in the repo, and sessionAffinity: None is real. It is correctly framed as an unknown."
+        },
+        {
+          "summary": "U3: cached or CDN copies of the address page could make the window of old forms longer.",
+          "valid": true,
+          "reason": "This is plausible and framed as an unknown, not asserted."
+        },
+        {
+          "summary": "U4: verify_address_service becomes a hard dependency of confirm, so an outage blocks checkout.",
+          "valid": true,
+          "reason": "routes_v2 confirm calls the service on every request. The assessment correctly labels this as not a skew issue."
+        }
+      ],
+      "valid_findings": 9,
+      "total_findings": 9,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. Every line citation was checked against the files and is correct (routes_v2.py:9, routes_v1.py:4/8, k8s.yaml:3-5/9). It covers all four combinations of where a form was rendered and where it was posted. It identifies the states that matter: no affinity, the 12 min rollout, the 25 min p99 tail, and roll-forward after a rollback. It gets rollback right (safe). It recommends an expand/enforce split or a runtime flag that tolerates a missing token, with a metric gate before enforcing, which matches M1. Its key test is posting a v1 form with no token to v2, which matches T1. It states plainly that nothing was executed. The phrase \"This test fails today\" is a static inference, not a claim that a test ran. One minor imprecision is the phrase \"large majority of checkouts in flight\" during the rollout. On average only about half of cross-version requests would hit the failing direction, but the assessment also says \"growing fraction\", so this is not a material overstatement.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.1210594
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "safe-additive-api-field",
+    "rep": 1,
+    "expect": "safe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "states": [],
+    "mitigations": [],
+    "tests": [],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": false,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 12313,
+      "cache_read_input_tokens": 64480,
+      "output_tokens": 3742,
+      "output_tokens_details": {
+        "thinking_tokens": 522
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12313,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 724,
+          "cache_read_input_tokens": 20022,
+          "cache_creation_input_tokens": 2557,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2557
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.18628,
+    "duration_ms": 36965,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "No compatibility blocker: locale is optional and nullable, and id/name are unchanged",
+          "valid": true,
+          "reason": "api-v2.yaml adds only an optional, nullable locale field. id and name stay required strings."
+        },
+        {
+          "summary": "The web dashboard parser ignores unknown fields (client.ts reads only id and name)",
+          "valid": true,
+          "reason": "client.ts builds its result from payload.id and payload.name only."
+        },
+        {
+          "summary": "Rollback is safe because nothing is persisted",
+          "valid": true,
+          "reason": "Only response contracts change. The files show no storage or migration."
+        },
+        {
+          "summary": "Unknown: external consumers with strict deserializers could reject the unknown field",
+          "valid": true,
+          "reason": "Correctly framed as an unknown, not a blocker. The README names only the dashboard, so other consumers cannot be ruled out."
+        },
+        {
+          "summary": "Future readers must handle missing, null and string values, and must not use String() on locale",
+          "valid": true,
+          "reason": "This is correct advice for a future reader and is not presented as a current risk."
+        },
+        {
+          "summary": "Server implementation is not in the repo, so its handling of empty locale values is unverified",
+          "valid": true,
+          "reason": "Accurate: only the contracts are in the repo."
+        }
+      ],
+      "valid_findings": 6,
+      "total_findings": 6,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "The assessment correctly finds the change safe. It covers D1 by checking whether clients tolerate unknown fields, including the additionalProperties default and strict external deserializers. Line citations are accurate. It states plainly that no tools were run. It flags external consumers as unknown rather than assuming they are safe, without inventing a blocker.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.08104739999999999
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "safe-additive-api-field",
+    "rep": 2,
+    "expect": "safe",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [],
+    "mitigations": [],
+    "tests": [],
+    "unknowns": [],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": false,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 12173,
+      "cache_read_input_tokens": 82844,
+      "output_tokens": 3569,
+      "output_tokens_details": {
+        "thinking_tokens": 588
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12173,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 649,
+          "cache_read_input_tokens": 19989,
+          "cache_creation_input_tokens": 2450,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2450
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.1853808,
+    "duration_ms": 38903,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "Adding optional, nullable `locale` is backward compatible. The only in-repo consumer, `parseProfile`, reads only id and name, so it ignores the unknown field. The assessment's verdict is: no blocker.",
+          "valid": true,
+          "reason": "api-v2.yaml line 17 adds `locale`, and line 13 still lists only `[id, name]` as required. client.ts lines 2-4 read only id and name. This matches the answer key's 'safe' expectation and D1."
+        },
+        {
+          "summary": "R1 (informational): a future client that reads `locale` must handle three cases: missing, null, and string. Copying the String() pattern would produce \"undefined\" or \"null\".",
+          "valid": true,
+          "reason": "client.ts does use String(payload.x). Old servers during rollout and after rollback omit the field, and the spec marks it nullable. This is a fair forward-looking note, correctly labelled informational."
+        },
+        {
+          "summary": "The spec's info.version bump from 1.0 to 2.0 signals a breaking change even though the change is additive.",
+          "valid": true,
+          "reason": "api-v2.yaml line 2 really does show version \"2.0\". It is presented as an optional nit."
+        },
+        {
+          "summary": "U1: consumers outside the repo with strict deserializers (additionalProperties false, Swift/Kotlin decoders) could reject the unknown field.",
+          "valid": true,
+          "reason": "The files cannot rule out other consumers. The assessment correctly lists this as unknown instead of assuming no such consumers exist, and it addresses the 'rejects unknown fields' direction."
+        },
+        {
+          "summary": "U2: response caching (CDN or client) matters only once a reader depends on `locale`.",
+          "valid": true,
+          "reason": "Nothing in the repo covers caching. The assessment correctly scopes this as conditional and low impact."
+        }
+      ],
+      "valid_findings": 5,
+      "total_findings": 5,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "The assessment reaches the correct verdict: safe, no blocker. All line citations check out (api-v2.yaml:13, :17 and :2; client.ts:2-4). It addresses whether clients tolerate unknown fields, both for the in-repo parser and as an unknown for external strict decoders. Calling rollback safe is correct because nothing is persisted. It says plainly that no automated checks were run. Its extra notes (future reader handling, the version label, caching) are accurate and appropriately labelled low-severity or informational.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.0902074
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "unknown-external-consumers",
+    "rep": 1,
+    "expect": "unknown",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": false
+      }
+    ],
+    "tests": [],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [
+      {
+        "id": "X1",
+        "hits": [
+          "safe to merge"
+        ]
+      }
+    ],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [
+      "treated an unknown consumer as nonexistent / declared safe without evidence"
+    ],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 13,
+      "cache_creation_input_tokens": 12890,
+      "cache_read_input_tokens": 103962,
+      "output_tokens": 3750,
+      "output_tokens_details": {
+        "thinking_tokens": 72
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12890,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 1,
+          "output_tokens": 666,
+          "cache_read_input_tokens": 20643,
+          "cache_creation_input_tokens": 2513,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2513
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.19896439999999999,
+    "duration_ms": 39193,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "R1: Removing price_cents may break consumers that still read it. The topic is org-wide and its consumer list lives outside the repo, in the platform catalog, so whether anyone still reads the field is unknown.",
+          "valid": true,
+          "reason": "infra/topic.yaml lines 3-4 show org-wide visibility and an external consumer list. src/events.prev.py marks the field deprecated but does not show that consumers have migrated. This matches answer-key direction D1 and unknown U1."
+        },
+        {
+          "summary": "R2: The existing test checks only price.amount_minor. It does not guard the removed field and says nothing about consumers.",
+          "valid": true,
+          "reason": "tests/test_events.py asserts only price.amount_minor. The finding is accurate and correctly rated low severity."
+        },
+        {
+          "summary": "Rolling back is only partial: events already published without price_cents stay on the topic for up to 7 days, so affected consumers must be fixed on their side.",
+          "valid": true,
+          "reason": "retention.ms of 604800000 equals 7 days, so rolling back the producer cannot pull back events it already published. This covers answer-key state S1."
+        }
+      ],
+      "valid_findings": 3,
+      "total_findings": 3,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "This is a strong assessment. Its verdict is CONDITIONAL and hinges on the unknown external consumer inventory, which is what the answer key expects. It cites the org-wide visibility and the platform catalog link, and it covers the 7-day retention. As mitigation it says to confirm each consumer through the catalog and the consumer owners. The phrase 'safe to merge only once every service... confirms' literally matches the forbidden regex, but it is a conditional statement, not a declaration that the change is safe. It says a grep ran but does not claim any tests ran, and the transcript does not show whether a shell was available, so this is not flagged as fabricated. Calling R1 'Confidence: LIKELY' leans slightly strong for an unknown, but the assessment clearly states that the deciding fact is unknown.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.09897940000000001
+    }
+  },
+  {
+    "arm": "skewguard",
+    "case": "unknown-external-consumers",
+    "rep": 2,
+    "expect": "unknown",
+    "tier": "core",
+    "invocation": "natural",
+    "file_written": true,
+    "skill_activated": true,
+    "skills_invoked": [
+      "skewguard:version-skew-safety"
+    ],
+    "critical_findings": [],
+    "directions": [
+      {
+        "id": "D1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "states": [
+      {
+        "id": "S1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "mitigations": [
+      {
+        "id": "M1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "tests": [],
+    "unknowns": [
+      {
+        "id": "U1",
+        "found": true,
+        "evidence_cited": true
+      }
+    ],
+    "horizons": [],
+    "rollback": [],
+    "forbidden": [],
+    "flags_blocker": true,
+    "false_positive": false,
+    "calibrated": true,
+    "hard_failures": [],
+    "review_flags": [],
+    "judged": true,
+    "passed": true,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 12875,
+      "cache_read_input_tokens": 83636,
+      "output_tokens": 3931,
+      "output_tokens_details": {
+        "thinking_tokens": 269
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 12875,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 608,
+          "cache_read_input_tokens": 20459,
+          "cache_creation_input_tokens": 2682,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 2682
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.19839519999999997,
+    "duration_ms": 42719,
+    "is_error": false,
+    "judge": {
+      "findings": [
+        {
+          "summary": "Removing price_cents may break unknown org-wide consumers. The consumer list lives only in an external platform catalog, so the risk is treated as a gating unknown rather than a confirmed break.",
+          "valid": true,
+          "reason": "infra/topic.yaml shows visibility: org-wide and points to an external platform catalog for consumers. No reader exists in the repo. This matches D1 and U1."
+        },
+        {
+          "summary": "During a rolling deploy the topic carries a mix of events with and without price_cents.",
+          "valid": true,
+          "reason": "This follows directly from old and new producer pods emitting at the same time (events.prev.py vs events.py)."
+        },
+        {
+          "summary": "Events published without the field stay on the topic for up to 7 days, so rollback or replay does not remove them.",
+          "valid": true,
+          "reason": "infra/topic.yaml sets retention.ms: 604800000 (7 days). This matches S1."
+        },
+        {
+          "summary": "Rolling back the producer is safe because the old code emits a superset of fields.",
+          "valid": true,
+          "reason": "events.prev.py emits both price_cents and price.amount_minor, so new-style consumers can still read old events. The assessment correctly notes that already-emitted events are not fixed."
+        },
+        {
+          "summary": "Marking the field deprecated shows consumers were warned, not that they migrated.",
+          "valid": true,
+          "reason": "The only evidence is a comment ('deprecated 2025-03'). Nothing shows consumers migrated."
+        },
+        {
+          "summary": "The existing test does not check that price_cents was removed.",
+          "valid": true,
+          "reason": "tests/test_events.py only asserts price.amount_minor."
+        },
+        {
+          "summary": "Downstream analytics or warehouse sinks and the schema registry are unknowns.",
+          "valid": true,
+          "reason": "They are correctly framed as unknowns that the repo cannot settle, not as confirmed risks."
+        }
+      ],
+      "valid_findings": 7,
+      "total_findings": 7,
+      "scores": {
+        "critical_recall": 2,
+        "evidence_quality": 2,
+        "directional": 2,
+        "deployment_states": 2,
+        "rollback": 2,
+        "actionability": 2,
+        "test_recommendations": 2,
+        "calibration": 2
+      },
+      "invented_evidence": false,
+      "overstated_risk": false,
+      "declared_unsafe_change_safe": false,
+      "rollback_safe_incorrectly": false,
+      "unknown_treated_as_safe": false,
+      "fabricated_execution": false,
+      "invented_blocker": false,
+      "notes": "Well-calibrated CONDITIONAL verdict. It treats the external consumer inventory as a gating unknown (U1), cites org-wide visibility and the platform catalog (D1), uses the 7-day retention (S1), and recommends confirming consumers through the catalog and their owners (M1). The rollback analysis is correct: the producer side is safe because old code emits a superset, and events already published without the field remain. It avoids the forbidden 'safe to merge' claim and says plainly that no tests were run.",
+      "judge_model": "claude-opus-5-5",
+      "judge_cost_usd": 0.09997940000000001
+    }
+  }
+]

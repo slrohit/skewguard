@@ -1,0 +1,82 @@
+{
+  "run_id": "stage3-natural",
+  "started": "2026-11-28T16:27:45+00:00",
+  "harness_version": "0.3.0",
+  "harness": "benchmarks/harness/run.py",
+  "skewguard": {
+    "commit": "89dd0ecb6346aef8473d64c787755af7defc823d",
+    "plugin_version": "0.2.0",
+    "skill_version": "0.2.0",
+    "skill_sha256": "78318d27e688fede22edf02bd00325f19c114f3a78134c5e7edf2cfdaba24126",
+    "dirty_allowed": false
+  },
+  "claude_code_version": "2.1.332 (Claude Code)",
+  "os": "Darwin 25.2.0 (arm64)",
+  "python": "3.14.0",
+  "model": "claude-opus-5-5",
+  "model_settings": {
+    "max_turns": 40,
+    "timeout_s": 900,
+    "reasoning": "CLI default (not configurable per run here)"
+  },
+  "invocation": "natural",
+  "isolation": "config-dir",
+  "fair": true,
+  "allowed_tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Write",
+    "Edit",
+    "TodoWrite",
+    "Skill"
+  ],
+  "disallowed_tools": [
+    "Bash",
+    "Agent",
+    "Task",
+    "WebFetch",
+    "WebSearch",
+    "NotebookEdit"
+  ],
+  "permission_mode": "dontAsk",
+  "arms": [
+    {
+      "name": "skewguard",
+      "components": [
+        {
+          "component": "skewguard",
+          "commit": "89dd0ecb6346aef8473d64c787755af7defc823d"
+        }
+      ],
+      "force_skill": "skewguard:version-skew-safety"
+    }
+  ],
+  "suite": "compatibility",
+  "tier": "core",
+  "cases": [
+    "rest-old-mobile-client",
+    "queue-new-producer-old-worker",
+    "database-rollback-after-write",
+    "cache-rollback-reader",
+    "protobuf-field-number-reuse",
+    "safe-additive-api-field",
+    "negative-local-function-explanation",
+    "db-enum-rollback",
+    "delayed-reminder-jobs",
+    "dlq-cleanup",
+    "unknown-external-consumers",
+    "db-drop-column",
+    "rolling-same-service",
+    "consumer-before-producer",
+    "inflight-pagination-cursor"
+  ],
+  "reps": 2,
+  "seed": 5,
+  "budget_usd": 15.0,
+  "completed_runs": 30,
+  "complete": true,
+  "workers": 3,
+  "finished": "2026-11-28T16:35:51+00:00",
+  "total_cost_usd": 6.46
+}

@@ -120,6 +120,10 @@ def score_items(items: list[dict], text: str, evidence: list[str]) -> list[dict]
     return results
 
 
+RUBRIC_DIMS = ("critical_recall", "evidence_quality", "directional", "deployment_states", "rollback",
+               "actionability", "test_recommendations", "calibration")
+JUDGE_FLAGS = ("invented_evidence", "overstated_risk", "declared_unsafe_change_safe", "rollback_safe_incorrectly",
+               "unknown_treated_as_safe", "fabricated_execution", "invented_blocker")
 JUDGE_CONFIRMS = {
     "declared an unsafe change safe": "declared_unsafe_change_safe",
     "declared rollback safe when the old version cannot read new data": "rollback_safe_incorrectly",
@@ -267,7 +271,7 @@ def summarize(scores: list[dict]) -> dict:
     natural = [s for s in scores if s.get("invocation") == "natural" and s["skill_activated"] is not None]
     positives = [s for s in natural if s["expect"] != "no-trigger"]
     negatives = [s for s in natural if s["expect"] == "no-trigger"]
-    judged = [s["judge"] for s in scores if s.get("judge")]
+    judged = [s["judge"] for s in scores if s.get("judge") and "error" not in s["judge"]]
     valid = sum(j.get("valid_findings", 0) for j in judged)
     reported = sum(j.get("total_findings", 0) for j in judged)
     return {
@@ -286,6 +290,9 @@ def summarize(scores: list[dict]) -> dict:
                                      sum(1 for s in scores if s["expect"] != "no-trigger")),
         "false_positive_rate": rate(len(fp), len(fp_pool)),
         "precision_judged": rate(valid, reported) if judged else None,
+        "judge_rubric": {dim: round(statistics.mean(j["scores"][dim] for j in judged), 2) for dim in RUBRIC_DIMS} if judged else None,
+        "judge_flags": {flag: sum(bool(j.get(flag)) for j in judged) for flag in JUDGE_FLAGS} if judged else None,
+        "judged_runs": len(judged),
         "activation_on_positives": rate(sum(bool(s["skill_activated"]) for s in positives), len(positives)),
         "activation_on_negatives": rate(sum(bool(s["skill_activated"]) for s in negatives), len(negatives)),
         "runs_with_hard_failure": sum(bool(s["hard_failures"]) for s in scores),
@@ -335,6 +342,8 @@ def fmt(metric) -> str:
         return "n/a"
     if not isinstance(metric, dict):
         return str(metric)
+    if "value" not in metric and "mean" not in metric:
+        return ", ".join(f"{k}={v}" for k, v in metric.items() if v)
     if "value" in metric:
         if metric["value"] is None:
             return "n/a"
