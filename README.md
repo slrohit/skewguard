@@ -21,7 +21,7 @@ Older Claude Code, or two steps:
 
 Then ask: *"Is this change safe to deploy?"* or run `/skewguard:version-skew-safety`. SkewGuard is read-only, needs no network access, and writes one report file. Check your version with `claude --version`.
 
-> **Status: v0.2.0 release candidate, unreleased.** First live benchmark complete (Opus 5.5, 15 cases × 5 reps): [results](benchmarks/reports/BENCHMARK_RESULTS.md).
+> **Status: v0.2.0 (research release).** First live benchmark complete (Opus 5.5, 15 cases × 5 reps): [results](benchmarks/reports/BENCHMARK_RESULTS.md).
 
 ---
 

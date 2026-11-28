@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## 0.2.0 — Evidence-based compatibility analysis (unreleased)
+## 0.2.0 — Evidence-based compatibility analysis (2026-11-28)
 
 ### Skill
 - Rewrote `SKILL.md` around nine steps: relevance gate, discovery, directional matrix, deployment states, boundary-specific checks, rollback, risk classification, rollout and verification, report.
